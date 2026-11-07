@@ -1,0 +1,220 @@
+# =============================================================================
+# SIPGI-IA - .gitignore
+# Repositorio Full-Stack (Python FastAPI / Data Science / ML + React TypeScript / Vite)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 1. Entornos Virtuales y Empaquetado de Python
+# -----------------------------------------------------------------------------
+.venv/
+venv/
+ENV/
+env/
+env.bak/
+venv.bak/
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# -----------------------------------------------------------------------------
+# 2. Bytecode, Caché de Compilación y Ejecución Python
+# -----------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+
+# -----------------------------------------------------------------------------
+# 3. Testing, Cobertura y Linters (pytest, coverage, mypy, ruff)
+# -----------------------------------------------------------------------------
+.pytest_cache/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+htmlcov/
+.hypothesis/
+.tox/
+.nox/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+
+# -----------------------------------------------------------------------------
+# 4. Jupyter Notebooks y Checkpoints
+# -----------------------------------------------------------------------------
+.ipynb_checkpoints
+*-checkpoint.ipynb
+
+# -----------------------------------------------------------------------------
+# 5. Frontend (Node.js, React, Vite, TypeScript, Tailwind)
+# -----------------------------------------------------------------------------
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+dist-ssr/
+frontend/dist-ssr/
+.vite/
+frontend/.vite/
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+.turbo/
+.parcel-cache/
+
+# Logs de gestores de paquetes (npm, yarn, pnpm)
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# -----------------------------------------------------------------------------
+# 6. Variables de Entorno y Credenciales Sensibles (Seguridad)
+# -----------------------------------------------------------------------------
+# Bloquear todos los archivos .env con credenciales reales
+.env
+.env.local
+.env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
+backend/.env
+frontend/.env.local
+
+# Mantener plantilla segura de ejemplo para otros desarrolladores
+!.env.example
+!frontend/.env.example
+
+# Llaves privadas y certificados
+*.pem
+*.key
+*.cert
+*.crt
+
+# -----------------------------------------------------------------------------
+# 7. Bases de Datos Locales y SQLite
+# -----------------------------------------------------------------------------
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite3-journal
+backend/artifacts/sipgi_ia.db
+
+# -----------------------------------------------------------------------------
+# 8. Artefactos de Runtime, Modelos Entrenados y Reportes Generados
+# -----------------------------------------------------------------------------
+# Reportes exportados en runtime (PDF, Word, Excel)
+backend/artifacts/reports/*
+!backend/artifacts/reports/.gitkeep
+
+# Pesos y modelos binarios pesados de ML / Deep Learning generados localmente
+*.joblib
+*.pkl
+*.pickle
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.onnx
+backend/artifacts/models/*.joblib
+!backend/artifacts/models/.gitkeep
+# Conservar registro de métricas de evaluación
+!backend/artifacts/models/models_evaluation_registry.json
+
+# Datasets temporales subidos o procesados por usuarios
+backend/artifacts/datasets/*
+!backend/artifacts/datasets/.gitkeep
+# Conservar datasets semilla necesarios para el funcionamiento inicial
+!backend/artifacts/datasets/seed_geospatial_peru.csv
+!backend/artifacts/datasets/seed_geospatial_peru.json
+
+# Archivos geoespaciales raster pesados o temporales
+*.tif
+*.tiff
+*.geotiff
+*.dem
+
+# -----------------------------------------------------------------------------
+# 9. Logs y Archivos Temporales de Aplicación
+# -----------------------------------------------------------------------------
+logs/
+*.log
+*.log.*
+*.pid
+*.seed
+*.pid.lock
+
+# -----------------------------------------------------------------------------
+# 10. Sistema Operativo (Windows, macOS, Linux)
+# -----------------------------------------------------------------------------
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Linux
+*~
+
+# -----------------------------------------------------------------------------
+# 11. Editores e IDEs (VS Code, JetBrains, Sublime, etc.)
+# -----------------------------------------------------------------------------
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.sublime-workspace
+*.sublime-project
+
+# VS Code (ignora configuración de usuario y estado local, permite configuraciones compartidas)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# -----------------------------------------------------------------------------
+# 12. Docker
+# -----------------------------------------------------------------------------
+docker-compose.override.yml

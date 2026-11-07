@@ -1,0 +1,53 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: sipgi_postgis_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sipgi_user
+      POSTGRES_PASSWORD: sipgi_secure_2026
+      POSTGRES_DB: sipgi_postgis
+    ports:
+      - "5432:5432"
+    volumes:
+      - sipgi_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sipgi_user -d sipgi_postgis"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sipgi_backend_api
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: production
+      RANDOM_SEED: 42
+      JWT_SECRET_KEY: sipgi-ia-peru-geospatial-flood-prediction-secret-key-2026
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/artifacts:/app/artifacts
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sipgi_frontend_web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  sipgi_pgdata:
+
