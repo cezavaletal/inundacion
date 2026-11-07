@@ -1,0 +1,52 @@
+<main style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-size: 24px; font-weight: 700">Laboratorio de inteligencia artificial</h1>
+          <p style="margin: 0; font-size: 14px; color: #4A5A70">Experimentos, entrenamientos y comparación de modelos frente al índice por reglas.</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <a routerLink="/laboratorio/flujo" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; color: #0F1B2D; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Ver flujo completo</a>
+          <a routerLink="/laboratorio/experimento" style="height: 40px; padding: 0 16px; border-radius: 8px; background: #1D5FD1; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Nuevo experimento</a>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px">
+        @for (k of vm.kpis; track $index) {
+          <div style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #4A5A70">{{ k.k }}</span><span [style.font-size]="k.size" style="font-family: 'JetBrains Mono', monospace; font-weight: 500">{{ k.v }}</span><span style="font-size: 12px; color: #5B6B80">{{ k.s }}</span></div>
+        }
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <section style="flex: 2 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Experimentos</h2>
+            <div style="display: flex; gap: 6px">@for (f of vm.filters; track $index) {<button type="button" [attr.aria-pressed]="f.sel" (click)="f.pick($event)" [style.border]="'1px solid ' + (f.border)" [style.background]="f.bg" [style.color]="f.fg" style="height: 34px; padding: 0 12px; border-radius: 999px; font: 600 12px Inter, sans-serif; cursor: pointer">{{ f.label }}</button>}</div>
+          </div>
+          @if (vm.hasExp) {
+            <div style="overflow-x: auto"><div style="min-width: 640px">
+              <div style="display: grid; grid-template-columns: 100px 2fr 1.2fr 1fr 1fr 110px; gap: 10px; padding: 10px 12px; background: #F6F8FB; border-radius: 6px; font-size: 12px; font-weight: 600; color: #4A5A70"><span>ID</span><span>Nombre</span><span>Dataset</span><span>Modelos</span><span>Responsable</span><span>Estado</span></div>
+              @for (e of vm.exps; track $index) {<div style="display: grid; grid-template-columns: 100px 2fr 1.2fr 1fr 1fr 110px; gap: 10px; padding: 12px; border-bottom: 1px solid #EEF2F6; font-size: 13px; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ e.id }}</span><a [routerLink]="link(e.href)" style="font-weight: 600">{{ e.n }}</a><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ e.ds }}</span><span>{{ e.m }}</span><span style="color: #4A5A70">{{ e.u }}</span><span><span [style.background]="e.bg" [style.color]="e.fg" style="padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600">{{ e.s }}</span></span></div>}
+            </div></div>
+          }
+          @if (vm.noExp) {<div style="padding: 28px; text-align: center; font-size: 14px; color: #4A5A70">No hay experimentos en este estado.</div>}
+        </section>
+
+        <section style="flex: 1 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Mejor modelo</h2>
+          <div style="padding: 24px 12px; border-radius: 10px; border: 1px dashed #B8C3D1; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#5B6B80" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"></path></svg>
+            <span style="font-size: 15px; font-weight: 600">Aún no hay modelos entrenados</span>
+            <span style="font-size: 13px; line-height: 1.5; color: #4A5A70">El mejor modelo se elegirá por Recall, AUC-PR y generalización espacial, no solo por Accuracy.</span>
+          </div>
+          <h3 style="margin: 8px 0 0; font-size: 14px; font-weight: 600">Último entrenamiento</h3>
+          <span style="font-size: 13px; color: #4A5A70">Ninguno ejecutado.</span>
+        </section>
+      </div>
+
+      <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; gap: 8px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Algoritmos disponibles</h2><a routerLink="/laboratorio/algoritmos" style="font-size: 13px; font-weight: 600; padding: 6px 0">Comparar algoritmos →</a></div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px">
+          @for (a of vm.algos; track $index) {<div [style.background]="a.bg" style="padding: 14px; border-radius: 10px; border: 1px solid #DDE3EA; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 600">{{ a.n }}</span><span style="font-size: 12px; color: #4A5A70; line-height: 1.45">{{ a.d }}</span></div>}
+        </div>
+      </section>
+    </main>

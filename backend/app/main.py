@@ -99,6 +99,12 @@ class PredictionRunRequest(BaseModel):
     antecedent_api_override: Optional[float] = Field(default=None, ge=0.0, le=500.0)
 
 
+class SingleCellPredictionRequest(BaseModel):
+    model_key: Optional[str] = None
+    threshold: float = Field(default=0.50, ge=0.05, le=0.95)
+    features: Dict[str, float] = Field(default_factory=dict)
+
+
 class ExposureAnalysisRequest(BaseModel):
     basin_filter: Optional[str] = "TODAS"
     department_filter: Optional[str] = "TODOS"
@@ -116,6 +122,21 @@ class GenerateReportRequest(BaseModel):
 
 class SelectModelRequest(BaseModel):
     justification: Optional[str] = None
+
+
+class OptunaOptimizeRequest(BaseModel):
+    model_key: str = Field(default="RANDOM_FOREST")
+    target_metric: str = Field(default="PR-AUC")
+    n_trials: int = Field(default=10, ge=3, le=100)
+    seed: int = Field(default=42)
+    custom_ranges: Optional[Dict[str, Any]] = None
+
+
+class OptunaApplyBestRequest(BaseModel):
+    model_key: str
+    target_metric: str
+    best_score: float
+    best_params: Dict[str, Any]
 
 
 # ==============================================================================
@@ -784,6 +805,45 @@ def get_predictions_history(db: Session = Depends(get_db)) -> List[Dict[str, Any
     ]
 
 
+@app.post("/api/v1/predictions/single-cell", tags=["4.3 Módulo de Predicción"])
+def execute_single_cell_prediction(
+    req: SingleCellPredictionRequest,
+    request: Request,
+    current_user: UserORM = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    """Ejecuta inferencia puntual en tiempo real para una celda territorial con explicabilidad SHAP e IC 95%."""
+    from app.services.inference_service import run_single_cell_inference
+    res = run_single_cell_inference(
+        features=req.features,
+        model_key=req.model_key,
+        threshold=req.threshold,
+    )
+    json_safe = {k: v for k, v in res.items() if k != "figures"}
+    record_audit_event(
+        db=db,
+        module="PREDICTION",
+        action="PREDICTION_INDIVIDUAL",
+        user=current_user,
+        ip_address=extract_client_ip(request),
+        resource_id=f"CELL-INFER-{res['cenepred']['key']}",
+        details={
+            "model_key": res["model_key"],
+            "probability": res["probability"],
+            "level": res["cenepred"]["label"],
+            "severity_score": res["severity_score"],
+        },
+    )
+    return json_safe
+
+
+@app.get("/api/v1/predictions/presets", tags=["4.3 Módulo de Predicción"])
+def list_prediction_presets() -> Dict[str, Any]:
+    """Retorna los escenarios preconfigurados realistas de Perú para simulación en tiempo real."""
+    from app.services.inference_service import PRESET_SCENARIOS
+    return {"presets": PRESET_SCENARIOS}
+
+
 # ==============================================================================
 # 4.4 MÓDULO DE ANÁLISIS DE EXPOSICIÓN
 # ==============================================================================
@@ -1007,6 +1067,77 @@ def retrain_all_models(
         },
     )
     return registry
+
+
+@app.post("/api/v1/models/optuna/optimize", tags=["4.6 Módulo de Modelos de Inteligencia Artificial"])
+def run_optuna_optimization_endpoint(
+    req: OptunaOptimizeRequest,
+    request: Request,
+    current_user: UserORM = Depends(require_permission("models:train")),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    """Ejecuta una búsqueda bayesiana de hiperparámetros con Optuna y Spatial CV."""
+    from app.services.optuna_service import run_optuna_tuning
+    try:
+        _, summary = run_optuna_tuning(
+            model_key=req.model_key,
+            target_metric=req.target_metric,
+            n_trials=req.n_trials,
+            seed=req.seed,
+            custom_ranges=req.custom_ranges,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error durante optimización Optuna: {str(e)}")
+
+    record_audit_event(
+        db=db,
+        module="MODELS",
+        action="OPTUNA_STUDY_EXECUTED",
+        user=current_user,
+        ip_address=extract_client_ip(request),
+        resource_id=req.model_key,
+        details={
+            "model_key": req.model_key,
+            "target_metric": req.target_metric,
+            "n_trials": req.n_trials,
+            "best_score": summary.get("best_score"),
+            "best_trial_id": summary.get("best_trial_id"),
+        },
+    )
+    return summary
+
+
+@app.post("/api/v1/models/optuna/apply-best", tags=["4.6 Módulo de Modelos de Inteligencia Artificial"])
+def apply_optuna_best_hyperparameters_endpoint(
+    req: OptunaApplyBestRequest,
+    request: Request,
+    current_user: UserORM = Depends(require_permission("models:select")),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    """Aplica y persiste los mejores hiperparámetros de Optuna en el registro oficial."""
+    from app.services.optuna_service import apply_optuna_hyperparameters_to_registry
+    try:
+        result = apply_optuna_hyperparameters_to_registry(
+            model_key=req.model_key,
+            best_params=req.best_params,
+            best_score=req.best_score,
+            target_metric=req.target_metric,
+            username=current_user.email,
+            role=current_user.role,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    record_audit_event(
+        db=db,
+        module="MODELS",
+        action="HYPERPARAMETER_TUNING_APPLIED",
+        user=current_user,
+        ip_address=extract_client_ip(request),
+        resource_id=req.model_key,
+        details=result,
+    )
+    return result
 
 
 @app.post("/api/v1/models/select/{model_key}", tags=["4.6 Módulo de Modelos de Inteligencia Artificial"])

@@ -1,0 +1,113 @@
+<div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0">
+
+      <aside aria-label="Capas y filtros" style="flex: 1 1 260px; max-width: 300px; box-sizing: border-box; background: #FFFFFF; border-right: 1px solid #DDE3EA; padding: 18px; display: flex; flex-direction: column; gap: 18px">
+        <label style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9D3DF">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6B80" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <input type="search" aria-label="Buscar ubicación" placeholder="Departamento, provincia, distrito" style="border: 0; flex: 1; min-width: 0; font: 14px Inter, sans-serif">
+        </label>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #4A5A70">Capas</span>
+          @for (l of vm.layers; track $index) {
+            <label style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 8px; background: #F6F8FB; font-size: 14px; cursor: pointer">
+              <input type="checkbox" [checked]="l.on" (change)="l.toggle($event)" style="width: 16px; height: 16px">
+              <span style="flex: 1">{{ l.label }}</span>
+              <span style="font-size: 11px; color: #5B6B80">{{ l.src }}</span>
+            </label>
+          }
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #4A5A70">Mapa base</span>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+            @for (b of vm.bases; track $index) {
+              <button type="button" (click)="b.pick($event)" [attr.aria-pressed]="b.sel" [style.border]="b.border" style="height: 40px; border-radius: 8px; background: #FFFFFF; font: 500 13px Inter, sans-serif; color: #0F1B2D; cursor: pointer">{{ b.label }}</button>
+            }
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #4A5A70">Departamentos</span>
+          @for (d of vm.deps; track $index) {
+            <button type="button" (click)="d.pick($event)" [attr.aria-pressed]="d.sel" [style.border]="'1px solid ' + (d.border)" [style.background]="d.bg" style="display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 10px; border-radius: 8px; font: 500 14px Inter, sans-serif; color: #0F1B2D; cursor: pointer; text-align: left">
+              <span>{{ d.name }}</span>
+              <span [style.background]="d.soft" [style.color]="d.ink" style="padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600">{{ d.level }}</span>
+            </button>
+          }
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #4A5A70">Nivel mínimo a mostrar</span>
+          <select aria-label="Nivel mínimo de susceptibilidad" (change)="vm.setMin($event)" style="height: 40px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF">
+            <option value="0">Todos los niveles</option><option value="2">Moderado o superior</option><option value="3">Alto o superior</option><option value="4">Solo muy alto</option>
+          </select>
+        </div>
+      </aside>
+
+      <section aria-label="Mapa" [style.background]="vm.baseBg" style="flex: 999 1 420px; min-width: 0; position: relative; min-height: 820px; overflow: hidden">
+        <div style="position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; pointer-events: none">
+          <div style="pointer-events: auto; display: flex; gap: 6px; padding: 6px; border-radius: 10px; background: #FFFFFF; border: 1px solid #DDE3EA">
+            @for (t of vm.tools; track $index) {
+              <button type="button" (click)="t.pick($event)" [attr.aria-pressed]="t.sel" [attr.aria-label]="t.label" [attr.title]="t.label" [style.background]="t.bg" [style.color]="t.fg" style="width: 40px; height: 40px; border-radius: 6px; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="t.d"></path></svg></button>
+            }
+          </div>
+          <span style="pointer-events: auto; align-self: center; padding: 8px 12px; border-radius: 8px; background: #0B1F3A; color: #FFFFFF; font-size: 13px">{{ vm.toolHint }}</span>
+        </div>
+
+        <div style="position: absolute; top: 90px; left: 50%; transform: translateX(-50%)">
+          <div style="position: relative">
+            <div role="img" aria-label="Raster esquemático de susceptibilidad del Perú, datos de demostración" [style.grid-template-columns]="'repeat(20, ' + (vm.cell) + ')'" [style.grid-auto-rows]="vm.cell" style="display: grid; gap: 1px">
+              @for (c of vm.cells; track $index) {<div [style.background]="c.bg" [style.opacity]="c.op"></div>}
+            </div>
+            @if (vm.showRivers) {
+              <svg viewBox="0 0 20 24" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none"><path d="M5.5 9 C8 7 11 6 16 2.5 M13.5 13 C13.5 9 13 6 13 3 M9 8.5 C10 11 11 13 12.5 15 M0.8 4.5 L4 5.2 M2.5 7.5 L5 7.8" stroke="#1F6FA8" stroke-width="0.18" fill="none" stroke-linecap="round"></path></svg>
+            }
+            @for (lb of vm.labels; track $index) {
+              <button type="button" (click)="lb.pick($event)" [style.left]="lb.left" [style.top]="lb.top" [style.border]="'1px solid ' + (lb.border)" [style.background]="lb.bg" [style.color]="lb.fg" style="position: absolute; transform: translate(-50%, -50%); padding: 4px 10px; border-radius: 999px; font: 600 12px Inter, sans-serif; white-space: nowrap; cursor: pointer; min-height: 28px">{{ lb.name }}</button>
+            }
+            @if (vm.showEvents) {
+              @for (e of vm.events; track $index) {
+                <span [style.left]="e.left" [style.top]="e.top" style="position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #0B1F3A; border: 2px solid #FFFFFF; transform: translate(-50%, -50%)"></span>
+              }
+            }
+          </div>
+        </div>
+
+        <div style="position: absolute; right: 16px; top: 90px; display: flex; flex-direction: column; gap: 8px; align-items: center">
+          <div style="width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; border: 1px solid #DDE3EA; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; font-weight: 700" aria-label="Norte geográfico"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l6 18-6-4-6 4z" fill="#0B1F3A"></path></svg>N</div>
+          <div style="display: flex; flex-direction: column; border-radius: 10px; background: #FFFFFF; border: 1px solid #DDE3EA; overflow: hidden">
+            <button type="button" (click)="vm.zoomIn($event)" aria-label="Acercar" style="width: 44px; height: 44px; border: 0; background: #FFFFFF; font: 600 20px Inter, sans-serif; cursor: pointer">+</button>
+            <button type="button" (click)="vm.zoomOut($event)" aria-label="Alejar" style="width: 44px; height: 44px; border: 0; border-top: 1px solid #DDE3EA; background: #FFFFFF; font: 600 20px Inter, sans-serif; cursor: pointer">−</button>
+          </div>
+        </div>
+
+        <div style="position: absolute; left: 16px; bottom: 16px; padding: 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #DDE3EA; display: flex; flex-direction: column; gap: 8px; min-width: 190px">
+          <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span style="font-size: 12px; font-weight: 600">Susceptibilidad</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #FFFFFF; background: #6B4FBB; padding: 2px 6px; border-radius: 4px">DEMO</span></div>
+          @for (r of vm.risk; track $index) {<div style="display: flex; align-items: center; gap: 8px; font-size: 12px"><span [style.background]="r.hex" style="width: 14px; height: 14px; border-radius: 3px"></span>{{ r.name }}</div>}
+        </div>
+
+        <div style="position: absolute; right: 16px; bottom: 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end">
+          <div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; background: #FFFFFF; border: 1px solid #DDE3EA"><div style="display: flex"><span style="width: 50px; height: 6px; background: #0F1B2D"></span><span style="width: 50px; height: 6px; background: #FFFFFF; border: 1px solid #0F1B2D; box-sizing: border-box"></span></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px">0 · {{ vm.scaleKm }} km</span></div>
+          <span style="padding: 10px 12px; border-radius: 8px; background: #FFFFFF; border: 1px solid #DDE3EA; font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ vm.coords }} · EPSG:4326</span>
+        </div>
+      </section>
+
+      @if (vm.hasSel) {
+        <aside aria-label="Información de la zona seleccionada" style="flex: 1 1 280px; max-width: 320px; box-sizing: border-box; background: #FFFFFF; border-left: 1px solid #DDE3EA; padding: 18px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+            <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5B6B80">Departamento</span><h2 style="margin: 0; font-size: 20px; font-weight: 700">{{ vm.sel.name }}</h2></div>
+            <button type="button" (click)="vm.clearSel($event)" aria-label="Cerrar panel" style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid #DDE3EA; background: #FFFFFF; cursor: pointer; font-size: 16px">×</button>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center"><span [style.background]="vm.sel.soft" [style.color]="vm.sel.ink" style="padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600">Nivel dominante: {{ vm.sel.level }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #FFFFFF; background: #6B4FBB; padding: 2px 6px; border-radius: 4px">DEMO</span></div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+            <div style="padding: 12px; border-radius: 8px; background: #F6F8FB; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #4A5A70">Área alto + muy alto</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 18px">{{ vm.sel.high }}</span></div>
+            <div style="padding: 12px; border-radius: 8px; background: #F6F8FB; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #4A5A70">Eventos 2015–25</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 18px">{{ vm.sel.events }}</span></div>
+            <div style="padding: 12px; border-radius: 8px; background: #F6F8FB; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #4A5A70">Población expuesta</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 18px">{{ vm.sel.pop }}</span></div>
+            <div style="padding: 12px; border-radius: 8px; background: #F6F8FB; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #4A5A70">Distritos</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 18px">{{ vm.sel.dist }}</span></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600">Factores que más influyen</span><span style="font-size: 13px; line-height: 1.5; color: #4A5A70">{{ vm.sel.factors }}</span><span style="font-size: 12px; color: #5B6B80">Se calcularán con SHAP cuando exista un modelo publicado.</span></div>
+          <a routerLink="/explorador/analisis-zona" style="height: 44px; border-radius: 8px; background: #1D5FD1; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Analizar zona</a>
+          <a routerLink="/mapa-navegacion" style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; color: #0F1B2D; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Ver exposición</a>
+        </aside>
+      }
+    </div>

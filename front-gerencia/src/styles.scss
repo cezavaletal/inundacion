@@ -1,0 +1,48 @@
+/* Flood Intelligence — tokens base del design system (ver /design-system). */
+:root {
+  --fi-navy: #0b1f3a;
+  --fi-navy-2: #13294b;
+  --fi-blue: #1d5fd1;
+  --fi-teal: #0e9f8e;
+  --fi-bg: #f3f5f8;
+  --fi-surface: #ffffff;
+  --fi-border: #dde3ea;
+  --fi-ink: #0f1b2d;
+  --fi-ink-2: #4a5a70;
+  --fi-muted: #5b6b80;
+  --fi-font: Inter, system-ui, sans-serif;
+  --fi-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--fi-bg);
+  color: var(--fi-ink);
+  font-family: var(--fi-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--fi-blue);
+}
+a:hover {
+  color: var(--fi-navy);
+}
+
+:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+/* Página dentro del shell: ocupa el alto restante bajo la topbar. */
+.page-host {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}

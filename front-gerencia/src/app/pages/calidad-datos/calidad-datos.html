@@ -1,0 +1,55 @@
+<main style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-size: 24px; font-weight: 700">Calidad de datos</h1>
+          <p style="margin: 0; font-size: 14px; color: #4A5A70">Evaluación previa al modelado · todas las cifras de esta vista son DEMO.</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4A5A70">Dataset
+            <select [value]="vm.ds" (change)="vm.setDs($event)" style="height: 40px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF"><option value="final">costa_norte_v0 (dataset de modelado)</option><option value="cp">Centros poblados · INEI</option></select>
+          </label>
+          <button type="button" (click)="vm.gen($event)" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #1D5FD1; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Generar reporte de calidad</button>
+        </div>
+      </div>
+
+      @if (vm.generated) {
+        <div role="status" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 16px; border-radius: 10px; background: #DDF2EE; color: #0B5A50; font-size: 14px"><strong>Reporte listo.</strong><span>Incluye dimensiones, problemas y recomendaciones.</span><span style="display: flex; gap: 12px; margin-left: auto"><button type="button" style="border: 0; background: transparent; color: #0B5A50; font: 700 13px Inter, sans-serif; cursor: pointer; padding: 6px 0; text-decoration: underline">PDF</button><button type="button" style="border: 0; background: transparent; color: #0B5A50; font: 700 13px Inter, sans-serif; cursor: pointer; padding: 6px 0; text-decoration: underline">XLSX</button></span></div>
+      }
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+        @for (d of vm.dims; track $index) {
+          <div style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size: 13px; font-weight: 600">{{ d.k }}</span><span [style.background]="d.bg" [style.color]="d.fg" style="padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600">{{ d.st }}</span></div>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 500">{{ d.v }}</span>
+            <div style="height: 6px; border-radius: 3px; background: #EEF2F6"><div [style.width]="d.w" [style.background]="d.bar" style="height: 6px; border-radius: 3px"></div></div>
+            <span style="font-size: 12px; line-height: 1.45; color: #5B6B80">{{ d.d }}</span>
+          </div>
+        }
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <section style="flex: 2 1 540px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 600">Problemas detectados</h2>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap">
+              @for (t of vm.sevTabs; track $index) {<button type="button" [attr.aria-pressed]="t.sel" (click)="t.pick($event)" [style.border]="'1px solid ' + (t.border)" [style.background]="t.bg" [style.color]="t.fg" style="height: 34px; padding: 0 12px; border-radius: 999px; font: 600 12px Inter, sans-serif; cursor: pointer">{{ t.label }}</button>}
+            </div>
+          </div>
+          <div style="overflow-x: auto"><div style="min-width: 620px">
+            <div style="display: grid; grid-template-columns: 100px 1.4fr 2fr 1.2fr; gap: 12px; padding: 10px 12px; background: #F6F8FB; border-radius: 6px; font-size: 12px; font-weight: 600; color: #4A5A70"><span>Severidad</span><span>Dimensión</span><span>Detalle</span><span>Acción sugerida</span></div>
+            @for (i of vm.issues; track $index) {<div style="display: grid; grid-template-columns: 100px 1.4fr 2fr 1.2fr; gap: 12px; padding: 12px; border-bottom: 1px solid #EEF2F6; font-size: 13px; align-items: center"><span><span [style.background]="i.bg" [style.color]="i.fg" style="padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600">{{ i.s }}</span></span><span style="font-weight: 500">{{ i.dim }}</span><span style="color: #2B3A50; line-height: 1.45">{{ i.d }}</span><span style="color: #1D5FD1; font-weight: 600">{{ i.a }}</span></div>}
+          </div></div>
+        </section>
+
+        <section style="flex: 1 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Desbalance de clases</h2><span style="font-size: 13px; color: #4A5A70">Proporción de celdas por clase de la variable objetivo</span></div>
+          @for (c of vm.classes; track $index) {
+            <div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; justify-content: space-between; font-size: 13px"><span>{{ c.k }}</span><span style="font-family: 'JetBrains Mono', monospace">{{ c.v }}</span></div><div style="height: 14px; border-radius: 4px; background: #EEF2F6"><div [style.width]="c.w" [style.background]="c.c" style="height: 14px; border-radius: 4px"></div></div></div>
+          }
+          <span style="font-size: 12px; color: #5B6B80">Fuente: etiquetas derivadas de INDECI · DEMO · Unidades: % de celdas</span>
+          <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">{{ vm.imbInterp }}</div>
+          <a routerLink="/laboratorio/flujo" style="font-size: 13px; font-weight: 600; padding: 6px 0">Configurar estrategia en el experimento →</a>
+        </section>
+      </div>
+    </main>

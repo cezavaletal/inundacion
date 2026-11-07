@@ -1,0 +1,40 @@
+import { Routes } from '@angular/router';
+import { AppShell } from './layout/app-shell/app-shell';
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'login' },
+  { path: 'login', loadComponent: () => import('./pages/login/login').then((m) => m.LoginPage), title: 'Iniciar sesión — Flood Intelligence' },
+  { path: 'mapa-navegacion', loadComponent: () => import('./pages/mapa-navegacion/mapa-navegacion').then((m) => m.MapaNavegacionPage), title: 'Mapa de navegación — Flood Intelligence' },
+  { path: 'design-system', loadComponent: () => import('./pages/design-system/design-system').then((m) => m.DesignSystemPage), title: 'Design System — Flood Intelligence' },
+  {
+    path: '',
+    component: AppShell,
+    children: [
+      { path: 'dashboard', loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.DashboardPage), title: 'Dashboard ejecutivo — Flood Intelligence', data: { active: '02', section: 'General', page: 'Dashboard ejecutivo' } },
+      { path: 'notificaciones', loadComponent: () => import('./pages/notificaciones/notificaciones').then((m) => m.NotificacionesPage), title: 'Centro de notificaciones — Flood Intelligence', data: { active: '03', section: 'General', page: 'Centro de notificaciones' } },
+      { path: 'explorador/mapa-nacional', loadComponent: () => import('./pages/mapa-nacional/mapa-nacional').then((m) => m.MapaNacionalPage), title: 'Mapa interactivo nacional — Flood Intelligence', data: { active: '04', section: 'Explorador geoespacial', page: 'Mapa interactivo nacional' } },
+      { path: 'explorador/analisis-zona', loadComponent: () => import('./pages/analisis-zona/analisis-zona').then((m) => m.AnalisisZonaPage), title: 'Análisis de zona · Castilla — Flood Intelligence', data: { active: '05', section: 'Explorador geoespacial', page: 'Análisis de zona · Castilla' } },
+      { path: 'explorador/comparador', loadComponent: () => import('./pages/comparador-mapas/comparador-mapas').then((m) => m.ComparadorMapasPage), title: 'Comparador de mapas — Flood Intelligence', data: { active: '06', section: 'Explorador geoespacial', page: 'Comparador de mapas' } },
+      { path: 'explorador/historial', loadComponent: () => import('./pages/historial-geo/historial-geo').then((m) => m.HistorialGeoPage), title: 'Historial geoespacial — Flood Intelligence', data: { active: '07', section: 'Explorador geoespacial', page: 'Historial geoespacial' } },
+      { path: 'datos/catalogo', loadComponent: () => import('./pages/catalogo/catalogo').then((m) => m.CatalogoPage), title: 'Catálogo de datasets — Flood Intelligence', data: { active: '08', section: 'Datos y datasets', page: 'Catálogo de datasets' } },
+      { path: 'datos/importacion', loadComponent: () => import('./pages/importacion/importacion').then((m) => m.ImportacionPage), title: 'Importación de datasets — Flood Intelligence', data: { active: '09', section: 'Datos y datasets', page: 'Importación de datasets' } },
+      { path: 'datos/detalle', loadComponent: () => import('./pages/detalle-dataset/detalle-dataset').then((m) => m.DetalleDatasetPage), title: 'Precipitación diaria PISCO — Flood Intelligence', data: { active: '10', section: 'Datos y datasets', page: 'Precipitación diaria PISCO' } },
+      { path: 'datos/procesamiento', loadComponent: () => import('./pages/procesamiento/procesamiento').then((m) => m.ProcesamientoPage), title: 'Procesamiento geoespacial — Flood Intelligence', data: { active: '11', section: 'Datos y datasets', page: 'Procesamiento geoespacial' } },
+      { path: 'datos/calidad', loadComponent: () => import('./pages/calidad-datos/calidad-datos').then((m) => m.CalidadDatosPage), title: 'Calidad de datos — Flood Intelligence', data: { active: '12', section: 'Datos y datasets', page: 'Calidad de datos' } },
+      { path: 'eda/panel', loadComponent: () => import('./pages/eda-panel/eda-panel').then((m) => m.EdaPanelPage), title: 'Panel EDA — Flood Intelligence', data: { active: '13', section: 'Análisis exploratorio', page: 'Panel EDA' } },
+      { path: 'eda/climatico', loadComponent: () => import('./pages/eda-climatico/eda-climatico').then((m) => m.EdaClimaticoPage), title: 'Análisis climático — Flood Intelligence', data: { active: '14', section: 'Análisis exploratorio', page: 'Análisis climático' } },
+      { path: 'eda/topografico-hidrologico', loadComponent: () => import('./pages/eda-topo-hidro/eda-topo-hidro').then((m) => m.EdaTopoHidroPage), title: 'Topográfico e hidrológico — Flood Intelligence', data: { active: '15', section: 'Análisis exploratorio', page: 'Topográfico e hidrológico' } },
+      { path: 'eda/territorial', loadComponent: () => import('./pages/eda-territorial/eda-territorial').then((m) => m.EdaTerritorialPage), title: 'Análisis territorial — Flood Intelligence', data: { active: '16', section: 'Análisis exploratorio', page: 'Análisis territorial' } },
+      { path: 'eda/correlaciones', loadComponent: () => import('./pages/eda-correlaciones/eda-correlaciones').then((m) => m.EdaCorrelacionesPage), title: 'Correlaciones y relaciones — Flood Intelligence', data: { active: '17', section: 'Análisis exploratorio', page: 'Correlaciones y relaciones' } },
+      { path: 'eda/distribucion-espacial', loadComponent: () => import('./pages/eda-espacial/eda-espacial').then((m) => m.EdaEspacialPage), title: 'Distribución espacial de eventos — Flood Intelligence', data: { active: '18', section: 'Análisis exploratorio', page: 'Distribución espacial de eventos' } },
+      { path: 'laboratorio/inicio', loadComponent: () => import('./pages/lab-inicio/lab-inicio').then((m) => m.LabInicioPage), title: 'Inicio del laboratorio — Flood Intelligence', data: { active: '19', section: 'Laboratorio de IA', page: 'Inicio del laboratorio' } },
+      { path: 'laboratorio/experimento', loadComponent: () => import('./pages/lab-experimento/lab-experimento').then((m) => m.LabExperimentoPage), title: 'Nuevo experimento — Flood Intelligence', data: { active: '20', section: 'Laboratorio de IA', page: 'Nuevo experimento' } },
+      { path: 'laboratorio/algoritmos', loadComponent: () => import('./pages/lab-algoritmos/lab-algoritmos').then((m) => m.LabAlgoritmosPage), title: 'Selección de algoritmos — Flood Intelligence', data: { active: '21', section: 'Laboratorio de IA', page: 'Selección de algoritmos' } },
+      { path: 'laboratorio/variables', loadComponent: () => import('./pages/lab-variables/lab-variables').then((m) => m.LabVariablesPage), title: 'Configuración de variables — Flood Intelligence', data: { active: '22', section: 'Laboratorio de IA', page: 'Configuración de variables' } },
+      { path: 'laboratorio/entrenamiento', loadComponent: () => import('./pages/lab-entrenamiento/lab-entrenamiento').then((m) => m.LabEntrenamientoPage), title: 'Configuración de entrenamiento — Flood Intelligence', data: { active: '23', section: 'Laboratorio de IA', page: 'Configuración de entrenamiento' } },
+      { path: 'laboratorio/ejecucion', loadComponent: () => import('./pages/lab-ejecucion/lab-ejecucion').then((m) => m.LabEjecucionPage), title: 'Ejecución de entrenamiento — Flood Intelligence', data: { active: '24', section: 'Laboratorio de IA', page: 'Ejecución de entrenamiento' } },
+      { path: 'laboratorio/flujo', loadComponent: () => import('./pages/flujo-ia/flujo-ia').then((m) => m.FlujoIaPage), title: 'Flujo de entrenamiento — Flood Intelligence', data: { active: 'FL', section: 'Laboratorio de IA', page: 'Flujo de entrenamiento' } },
+    ],
+  },
+  { path: '**', redirectTo: 'dashboard' },
+];

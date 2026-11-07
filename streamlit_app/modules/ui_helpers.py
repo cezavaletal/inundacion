@@ -47,19 +47,32 @@ def render_scientific_figure_card(
     # Mostrar figura en pantalla
     st.pyplot(fig, use_container_width=True)
 
-    # Preparar buffer en alta resolución (300 DPI) para descarga directa
-    buf = io.BytesIO()
-    fig.savefig(buf, format="png", dpi=300, bbox_inches="tight")
-    buf.seek(0)
+    # Preparar buffers en alta resolución (300 DPI y 600 DPI) para descarga directa (Fase 5 Promptuario)
+    buf_300 = io.BytesIO()
+    fig.savefig(buf_300, format="png", dpi=300, bbox_inches="tight")
+    buf_300.seek(0)
 
-    col1, col2 = st.columns([1, 3])
+    buf_600 = io.BytesIO()
+    fig.savefig(buf_600, format="png", dpi=600, bbox_inches="tight")
+    buf_600.seek(0)
+
+    col1, col2, col3 = st.columns([1.2, 1.4, 2])
     with col1:
         st.download_button(
-            label="💾 Guardar Figura (PNG 300 DPI)",
-            data=buf,
+            label="💾 Guardar (PNG 300 DPI)",
+            data=buf_300,
             file_name=f"{key_prefix}_alta_resolucion_300dpi.png",
             mime="image/png",
-            key=f"btn_dl_fig_{key_prefix}"
+            key=f"btn_dl_fig_300_{key_prefix}"
+        )
+    with col2:
+        st.download_button(
+            label="🔬 Guardar (PNG 600 DPI Científico)",
+            data=buf_600,
+            file_name=f"{key_prefix}_calidad_editorial_600dpi.png",
+            mime="image/png",
+            key=f"btn_dl_fig_600_{key_prefix}",
+            help="Resolución ultra alta 600 DPI para publicación científica o impresión cartográfica oficial."
         )
 
     # Tarjeta de interpretabilidad y explicabilidad al pie obligatoria

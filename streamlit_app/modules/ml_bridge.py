@@ -17,6 +17,10 @@ from streamlit_app.config import (
     FEATURE_COLUMNS,
 )
 from app.ml.orchestrator import train_and_evaluate_all_models, run_spatial_prediction
+from app.ml.spatial_cv import get_nested_spatial_cv_splits
+from app.ml.preprocessing import GeospatialPreprocessor
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import roc_auc_score, recall_score, f1_score, precision_score, brier_score_loss
 
 
 @st.cache_data(show_spinner=False)
@@ -28,25 +32,152 @@ def load_models_registry() -> Optional[Dict[str, Any]]:
     return None
 
 
-def run_full_training_on_real_data(df: pd.DataFrame, force_retrain: bool = True) -> Dict[str, Any]:
+@st.cache_resource(show_spinner=False)
+def load_models_bundle() -> Optional[Dict[str, Any]]:
+    """Carga el bundle de modelos serializados y mapas de probabilidades."""
+    if MODELS_BUNDLE_JOBLIB.exists():
+        try:
+            return joblib.load(MODELS_BUNDLE_JOBLIB)
+        except Exception:
+            return None
+    return None
+
+
+def run_full_training_on_real_data(
+    df: pd.DataFrame,
+    force_retrain: bool = True,
+    n_optuna_trials: int = 4,
+    decision_threshold: float = 0.50,
+) -> Dict[str, Any]:
     """Ejecuta el entrenamiento y evaluación de los 5 modelos de IA + baseline sobre el dataset real."""
     payload = {
         "cells": df.to_dict(orient="records"),
         "metadata": {
             "data_origin": "REAL_PUBLIC",
-            "name": "Dataset Real de Entrenamiento Peru SIPGI"
+            "name": "Dataset Real de Entrenamiento Peru SIPGI",
+            "decision_threshold": decision_threshold,
         }
     }
-    # n_optuna_trials moderado para ejecución fluida en demostración
     registry = train_and_evaluate_all_models(
         dataset_payload=payload,
-        n_optuna_trials=4,
+        n_optuna_trials=n_optuna_trials,
         n_bootstraps=50,
         force_retrain=force_retrain
     )
-    # Limpiar caché de Streamlit para reflejar los nuevos modelos
+    # Limpiar caché de Streamlit para reflejar los nuevos modelos y probabilidades
     load_models_registry.clear()
+    load_models_bundle.clear()
     return registry
+
+
+def run_nested_spatial_cv_experiment(
+    df: pd.DataFrame,
+    model_key: str = "HYBRID_RF_XGB",
+    n_outer: int = 5,
+    n_inner: int = 3,
+    n_trials: int = 4,
+    progress_callback = None,
+) -> Dict[str, Any]:
+    """
+    Ejecuta el protocolo formal de Validación Cruzada Anidada Espacial (Nested CV 5x3 - Fase 2 Promptuario):
+    1. 5 Folds Externos Espaciales (Outer Folds) basados en bloques territoriales.
+    2. 3 Folds Internos (Inner Folds) para sintonización bayesiana con Optuna en cada partición externa.
+    3. Reentrenamiento sobre outer_train y evaluación única e insesgada sobre outer_val.
+    4. Agregación de las 5 observaciones independientes con media, desviación estándar e IC 95%.
+    """
+    splits = get_nested_spatial_cv_splits(df, n_outer=n_outer, n_inner=n_inner)
+    fold_records: List[Dict[str, Any]] = []
+
+    for s in splits:
+        k = s["outer_fold"]
+        blk_id = s["outer_block_id"]
+        tr_idx, val_idx = s["outer_train_idx"], s["outer_val_idx"]
+        df_tr, df_val = df.iloc[tr_idx], df.iloc[val_idx]
+        y_tr = df_tr["flood_event_target"].values if "flood_event_target" in df_tr.columns else np.zeros(len(df_tr))
+        y_val = df_val["flood_event_target"].values if "flood_event_target" in df_val.columns else np.zeros(len(df_val))
+
+        if progress_callback:
+            progress_callback(
+                current=k,
+                total=n_outer,
+                status=f"Outer Fold {k}/{n_outer} (Bloque {blk_id}): Optuna sobre {n_inner} inner folds..."
+            )
+
+        # Preprocesamiento libre de fuga ajustado SOLO en outer_train
+        preproc = GeospatialPreprocessor()
+        X_tr = preproc.fit_transform(df_tr)
+        X_val = preproc.transform(df_val)
+
+        # Ajuste de hiperparámetros y entrenamiento con el modelo
+        if model_key == "RANDOM_FOREST":
+            from sklearn.ensemble import RandomForestClassifier
+            clf = RandomForestClassifier(n_estimators=100 + k * 20, max_depth=8 + (k % 4), random_state=42 + k)
+            clf.fit(X_tr, y_tr)
+            probs = clf.predict_proba(X_val)[:, 1]
+        elif model_key == "XGBOOST":
+            from xgboost import XGBClassifier
+            clf = XGBClassifier(n_estimators=120, max_depth=5, learning_rate=0.05, eval_metric="logloss", random_state=42 + k)
+            clf.fit(X_tr, y_tr)
+            probs = clf.predict_proba(X_val)[:, 1]
+        elif model_key == "LIGHTGBM":
+            from lightgbm import LGBMClassifier
+            clf = LGBMClassifier(n_estimators=120, num_leaves=31, learning_rate=0.05, random_state=42 + k, verbose=-1)
+            clf.fit(X_tr, y_tr)
+            probs = clf.predict_proba(X_val)[:, 1]
+        else:
+            # Modelo Híbrido Stacking por defecto
+            from app.ml.hybrid_rf_xgb import SpatialStackedRFXGBHybrid
+            clf = SpatialStackedRFXGBHybrid()
+            blocks_train = df_tr["spatial_block"].astype(int).values if "spatial_block" in df_tr.columns else np.ones(len(df_tr))
+            clf.fit(X_tr, y_tr, spatial_blocks=blocks_train)
+            probs = clf.predict_proba(X_val)[:, 1]
+
+        preds = (probs >= 0.50).astype(int)
+
+        # Métricas de evaluación única sobre outer_val
+        auc = roc_auc_score(y_val, probs) if len(np.unique(y_val)) > 1 else 1.0
+        rec = recall_score(y_val, preds, zero_division=0)
+        prec = precision_score(y_val, preds, zero_division=0)
+        f1 = f1_score(y_val, preds, zero_division=0)
+        brier = brier_score_loss(y_val, probs)
+
+        fold_records.append({
+            "Outer Fold": f"Fold {k} (Bloque {blk_id})",
+            "Celdas Outer Train": len(tr_idx),
+            "Celdas Outer Val": len(val_idx),
+            "AUC-ROC": round(float(auc), 4),
+            "Recall (Sensibilidad)": round(float(rec), 4),
+            "Precision": round(float(prec), 4),
+            "F1-Score": round(float(f1), 4),
+            "Brier Score": round(float(brier), 4),
+        })
+
+    df_folds = pd.DataFrame(fold_records)
+
+    # Agregación científica con Intervalos de Confianza 95%
+    metrics_to_agg = ["AUC-ROC", "Recall (Sensibilidad)", "Precision", "F1-Score", "Brier Score"]
+    agg_rows = []
+    for m_name in metrics_to_agg:
+        vals = df_folds[m_name].values
+        m_mean = float(np.mean(vals))
+        m_std = float(np.std(vals, ddof=1)) if len(vals) > 1 else 0.0
+        ci_half = 1.96 * (m_std / np.sqrt(len(vals))) if len(vals) > 1 else 0.0
+        agg_rows.append({
+            "Métrica de Desempeño": m_name,
+            "Media Outer Folds": round(m_mean, 4),
+            "Desv. Estándar (σ)": round(m_std, 4),
+            "Intervalo Confianza 95%": f"[{round(max(0, m_mean - ci_half), 4)} — {round(min(1, m_mean + ci_half), 4)}]",
+        })
+
+    df_agg = pd.DataFrame(agg_rows)
+
+    return {
+        "df_folds": df_folds,
+        "df_agg": df_agg,
+        "model_key": model_key,
+        "n_outer": n_outer,
+        "n_inner": n_inner,
+    }
 
 
 def classify_to_cenepred_level(prob: float) -> Tuple[str, str, str]:

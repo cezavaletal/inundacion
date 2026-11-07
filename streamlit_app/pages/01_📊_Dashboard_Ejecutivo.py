@@ -14,6 +14,7 @@ for _p in [str(_BACKEND_DIR), str(_ROOT_DIR)]:
         sys.path.insert(0, _p)
 
 import matplotlib.pyplot as plt
+import matplotlib.patches as mpatches
 import pandas as pd
 import seaborn as sns
 import streamlit as st
@@ -76,21 +77,58 @@ col_left, col_right = st.columns(2)
 with col_left:
     level_counts = df_pred["susceptibility_level"].value_counts()
     order = ["MUY ALTO", "ALTO", "MODERADO", "BAJO", "MUY BAJO"]
+    total_cells = len(df_pred)
     counts = [level_counts.get(lvl, 0) for lvl in order]
-    colors = [SUSCEPTIBILITY_PALETTE[lvl.replace(" ", "_")] for lvl in order]
 
-    fig_pie, ax_pie = plt.subplots(figsize=(6, 4.5), dpi=200)
-    wedges, texts, autotexts = ax_pie.pie(
-        counts,
-        labels=order,
-        autopct="%1.1f%%",
-        colors=colors,
-        startangle=140,
-        wedgeprops=dict(width=0.45, edgecolor="white", linewidth=1.5),
-        pctdistance=0.75,
-    )
-    plt.setp(autotexts, size=8.5, weight="bold")
-    plt.setp(texts, size=8.5)
+    # Filtrar solo cuñas con celdas (> 0) para evitar colisión de textos en cuñas de 0%
+    active_data = [
+        (lvl, level_counts.get(lvl, 0), SUSCEPTIBILITY_PALETTE[lvl.replace(" ", "_")])
+        for lvl in order
+        if level_counts.get(lvl, 0) > 0
+    ]
+
+    fig_pie, ax_pie = plt.subplots(figsize=(6.5, 4.3), dpi=200)
+
+    if active_data:
+        p_counts = [item[1] for item in active_data]
+        p_colors = [item[2] for item in active_data]
+
+        wedges, texts, autotexts = ax_pie.pie(
+            p_counts,
+            labels=None,  # Se trasladan a la leyenda para evitar superposiciones
+            autopct=lambda val: f"{val:.1f}%" if val >= 2.0 else "",
+            colors=p_colors,
+            startangle=140,
+            wedgeprops=dict(width=0.45, edgecolor="white", linewidth=1.8),
+            pctdistance=0.72,
+        )
+        plt.setp(autotexts, size=9, weight="bold", color="white")
+
+        # Total en el centro de la dona
+        ax_pie.text(
+            0, 0,
+            f"{total_cells:,}\nCeldas",
+            ha="center", va="center",
+            fontsize=11, weight="bold", color="#1e293b"
+        )
+
+        # Leyenda estructurada completa (incluye niveles en 0% de forma informativa)
+        legend_labels = [
+            f"{lvl}: {level_counts.get(lvl, 0):,} ({level_counts.get(lvl, 0) / max(1, total_cells) * 100:.1f}%)"
+            for lvl in order
+        ]
+        legend_handles = [
+            mpatches.Patch(color=SUSCEPTIBILITY_PALETTE[lvl.replace(" ", "_")], label=lbl)
+            for lvl, lbl in zip(order, legend_labels)
+        ]
+        ax_pie.legend(
+            handles=legend_handles,
+            loc="center left",
+            bbox_to_anchor=(0.96, 0.5),
+            frameon=True,
+            fontsize=8,
+            title="Niveles CENEPRED"
+        )
     ax_pie.set_title("Distribución Normativa de Susceptibilidad (CENEPRED)", fontsize=10, weight="bold")
 
     render_scientific_figure_card(

@@ -1,0 +1,30 @@
+.shell {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 100vh;
+  background: var(--fi-bg);
+  color: var(--fi-ink);
+}
+
+.shell__side {
+  flex: 0 0 auto;
+  display: flex;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  max-height: 100vh;
+  overflow-y: auto;
+
+  @media (max-width: 760px) {
+    flex-basis: 100%;
+    position: static;
+    max-height: none;
+  }
+}
+
+.shell__content {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}

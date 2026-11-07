@@ -1,0 +1,72 @@
+<main style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-size: 24px; font-weight: 700">Análisis climático</h1>
+          <p style="margin: 0; font-size: 14px; color: #4A5A70">Precipitación PISCO (SENAMHI) · 2000–2025 · valores DEMO</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4A5A70">Departamento
+            <select [value]="vm.dep" (change)="vm.setDep($event)" style="height: 40px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF"><option value="Piura">Piura</option><option value="Tumbes">Tumbes</option><option value="Lambayeque">Lambayeque</option><option value="La Libertad">La Libertad</option><option value="Loreto">Loreto</option></select>
+          </label>
+          <div role="tablist" aria-label="Métrica" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #E3E8EF">
+            @for (m of vm.metrics; track $index) {<button type="button" role="tab" [attr.aria-selected]="m.sel" (click)="m.pick($event)" [style.background]="m.bg" style="height: 36px; padding: 0 12px; border: 0; border-radius: 8px; font: 600 13px Inter, sans-serif; color: #0F1B2D; cursor: pointer">{{ m.label }}</button>}
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <section style="flex: 2 1 540px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; gap: 8px"><div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">{{ vm.lineTitle }} · {{ vm.dep }}</h2><span style="font-size: 13px; color: #4A5A70">Serie anual 2000–2025 · línea punteada: promedio del periodo</span></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #FFFFFF; background: #6B4FBB; padding: 2px 6px; border-radius: 4px; align-self: flex-start">DEMO</span></div>
+          <div style="display: flex; gap: 8px">
+            <div style="display: flex; flex-direction: column; justify-content: space-between; height: 180px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80; text-align: right; width: 40px"><span>{{ vm.yMax }}</span><span>{{ vm.yMid }}</span><span>0</span></div>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+              <svg viewBox="0 0 500 180" preserveAspectRatio="none" role="img" [attr.aria-label]="(vm.lineTitle) + ' anual'" style="width: 100%; height: 180px; background: linear-gradient(#EEF2F6 1px, transparent 1px) 0 0 / 100% 90px; border-bottom: 1px solid #C9D3DF"><path [attr.d]="vm.avgPath" stroke="#7A889B" stroke-width="1.5" stroke-dasharray="5 4" fill="none" vector-effect="non-scaling-stroke"></path><path [attr.d]="vm.linePath" stroke="#1D5FD1" stroke-width="2.5" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path></svg>
+              <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80"><span>2000</span><span>2005</span><span>2010</span><span>2015</span><span>2020</span><span>2025</span></div>
+            </div>
+          </div>
+          <span style="font-size: 12px; color: #5B6B80">Fuente: PISCO v2.1 · DEMO · Unidades: {{ vm.lineUnit }}</span>
+          <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">{{ vm.lineInterp }}</div>
+        </section>
+
+        <section style="flex: 1 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Mapa de precipitación anual</h2><span style="font-size: 13px; color: #4A5A70">Promedio 2000–2025 · grilla 0.1°</span></div>
+          <div role="img" aria-label="Mapa esquemático de precipitación anual" style="align-self: center; display: grid; grid-template-columns: repeat(20, 12px); grid-auto-rows: 12px; gap: 1px">
+            @for (c of vm.pmap; track $index) {<div [style.background]="c"></div>}
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; height: 10px; border-radius: 3px; overflow: hidden">@for (b of vm.blues; track $index) {<div [style.background]="b" style="flex: 1"></div>}</div><div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80"><span>&lt;100</span><span>500</span><span>1000</span><span>&gt;2000 mm</span></div></div>
+          <span style="font-size: 12px; color: #5B6B80">Fuente: PISCO · DEMO · Unidades: mm/año</span>
+        </section>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <section style="flex: 1 1 440px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Estacionalidad</h2><span style="font-size: 13px; color: #4A5A70">Boxplot de precipitación mensual · {{ vm.dep }}</span></div>
+          <div style="height: 170px; display: flex; gap: 6px; border-bottom: 1px solid #C9D3DF">
+            @for (b of vm.box; track $index) {
+              <div [attr.title]="(b.m) + ': mediana ' + (b.med) + ' mm'" style="flex: 1; position: relative; height: 100%">
+                <div [style.bottom]="b.wlo" [style.height]="b.wh" style="position: absolute; left: 50%; width: 1px; background: #4A5A70"></div>
+                <div [style.bottom]="b.q1" [style.height]="b.iqr" style="position: absolute; left: 15%; right: 15%; background: #BBD8F0; border: 1px solid #3D86C6; box-sizing: border-box"></div>
+                <div [style.bottom]="b.mp" style="position: absolute; left: 15%; right: 15%; height: 2px; background: #1A4F8A"></div>
+              </div>
+            }
+          </div>
+          <div style="display: flex; gap: 6px">@for (b of vm.box; track $index) {<span style="flex: 1; text-align: center; font-size: 11px; color: #5B6B80">{{ b.m }}</span>}</div>
+          <span style="font-size: 12px; color: #5B6B80">Caja: p25–p75 · línea: mediana · bigotes: p5–p95 · Unidades: mm/mes · DEMO</span>
+          <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">{{ vm.seasonInterp }}</div>
+        </section>
+
+        <section style="flex: 1 1 440px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Distribución temporal</h2><span style="font-size: 13px; color: #4A5A70">Heatmap año × mes · {{ vm.dep }}</span></div>
+          <div style="display: grid; grid-template-columns: 44px repeat(12, minmax(0, 1fr)); gap: 2px; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #5B6B80">
+            <span></span>@for (m of vm.months; track $index) {<span style="text-align: center">{{ m }}</span>}
+            @for (r of vm.heat; track $index) {
+              <span style="display: flex; align-items: center">{{ r.y }}</span>
+              @for (c of r.cells; track $index) {<div [attr.title]="c.t" [style.background]="c.bg" style="height: 16px; border-radius: 2px"></div>}
+            }
+          </div>
+          <span style="font-size: 12px; color: #5B6B80">Color: anomalía respecto a la media mensual · Unidades: mm/mes · DEMO</span>
+          <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">Interpretación: los meses extremos de 2017 y 2023 destacan sobre el patrón estacional y coinciden con los picos de eventos registrados.</div>
+        </section>
+      </div>
+    </main>

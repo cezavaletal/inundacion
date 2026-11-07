@@ -1,0 +1,61 @@
+<main style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-size: 24px; font-weight: 700">Ejecución de entrenamiento</h1>
+          <p style="margin: 0; font-size: 14px; color: #4A5A70">EXP-0002 · RUN-0001 · Llanuras amazónicas Loreto</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          @if (vm.canCancel) {<button type="button" (click)="vm.cancel($event)" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #C23434; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Cancelar entrenamiento</button>}
+          @if (vm.canRetry) {<button type="button" (click)="vm.retry($event)" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; color: #0F1B2D; font: 600 14px Inter, sans-serif; cursor: pointer">Reintentar</button>}
+          @if (vm.isDone) {<a routerLink="/mapa-navegacion" style="height: 40px; padding: 0 16px; border-radius: 8px; background: #1D5FD1; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Ver evaluación</a>}
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 10px; background: #F4F0FF; border: 1px dashed #6B4FBB">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; color: #FFFFFF; background: #6B4FBB; padding: 3px 7px; border-radius: 4px; flex-shrink: 0">SIMULACIÓN</span>
+        <span style="font-size: 13px; line-height: 1.45; color: #3B2E6E">Vista de diseño: este entrenamiento no se ha ejecutado. Usa el selector para revisar cada estado; métricas y tiempos son DEMO.</span>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+        <span style="font-size: 12px; font-weight: 600; color: #4A5A70; margin-right: 4px">Vista previa de estado:</span>
+        @for (s of vm.states; track $index) {<button type="button" [attr.aria-pressed]="s.sel" (click)="s.pick($event)" [style.border]="'1px solid ' + (s.border)" [style.background]="s.bg" [style.color]="s.fg" style="height: 34px; padding: 0 12px; border-radius: 999px; font: 600 12px Inter, sans-serif; cursor: pointer">{{ s.label }}</button>}
+      </div>
+
+      <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center">
+          <span [style.background]="vm.cur.bg" [style.color]="vm.cur.fg" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 700"><span [style.background]="vm.cur.fg" style="width: 8px; height: 8px; border-radius: 50%"></span>{{ vm.cur.label }}</span>
+          <span style="font-size: 14px; color: #4A5A70">Modelo en ejecución: <strong style="color: #0F1B2D">{{ vm.cur.model }}</strong></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; justify-content: space-between; font-size: 13px"><span>Progreso total</span><span style="font-family: 'JetBrains Mono', monospace">{{ vm.cur.pct }} %</span></div>
+          <div role="progressbar" [attr.aria-valuenow]="vm.cur.pct" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso del entrenamiento" style="height: 10px; border-radius: 5px; background: #EEF2F6; overflow: hidden"><div [style.width]="vm.cur.w" [style.background]="vm.cur.bar" style="height: 10px"></div></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px">
+          @for (f of vm.cur.facts; track $index) {<div style="padding: 12px 14px; border-radius: 10px; background: #F6F8FB; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #4A5A70">{{ f.k }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 18px">{{ f.v }}</span></div>}
+        </div>
+        <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px">
+          @for (st of vm.cur.stages; track $index) {<li [style.border]="'1px solid ' + (st.border)" [style.background]="st.bg" [style.font-weight]="st.w" style="flex: 1 1 150px; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; font-size: 13px"><span [style.background]="st.dot" style="width: 20px; height: 20px; border-radius: 50%; color: #FFFFFF; font-size: 11px; display: flex; align-items: center; justify-content: center">{{ st.mark }}</span>{{ st.t }}</li>}
+        </ol>
+        @if (vm.cur.isFail) {
+          <div role="alert" style="padding: 14px 16px; border-radius: 10px; background: #FFF6F6; border: 1px solid #F1C4C4; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 700; color: #7E1F1F">Error en LightGBM · fold 3 de 5</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5E2A2A">ValueError: el fold 3 no contiene ejemplos de la clase positiva tras la división espacial.</span><span style="font-size: 13px; color: #5E2A2A">Sugerencia: aumentar el tamaño de bloque o usar estratificación por grupos. Los modelos anteriores se conservan.</span></div>
+        }
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <section style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Modelos del experimento</h2>
+          @for (m of vm.cur.models; track $index) {<div style="display: grid; grid-template-columns: 1.4fr 1fr 64px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid #EEF2F6; font-size: 13px"><span style="font-weight: 500">{{ m.n }}</span><span><span [style.background]="m.bg" [style.color]="m.fg" style="padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600">{{ m.s }}</span></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-align: right">{{ m.p }}</span></div>}
+          <h3 style="margin: 8px 0 0; font-size: 14px; font-weight: 600">Resultados parciales · AUC-PR por fold (validación)</h3>
+          <div style="height: 90px; display: flex; align-items: flex-end; gap: 8px; border-bottom: 1px solid #C9D3DF">@for (f of vm.cur.folds; track $index) {<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end"><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #4A5A70">{{ f.t }}</span><div [style.height]="f.h" [style.background]="f.c" style="width: 100%; border-radius: 3px 3px 0 0"></div></div>}</div>
+          <span style="font-size: 12px; color: #5B6B80">Valores DEMO · se actualizan al cerrar cada fold. Gris: fold pendiente.</span>
+        </section>
+
+        <section style="flex: 1 1 460px; min-width: 0; background: #0B1F3A; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 15px; font-weight: 600; color: #FFFFFF">Logs</h2><button type="button" style="border: 0; background: transparent; color: #9FC3F5; font: 600 12px Inter, sans-serif; cursor: pointer; padding: 6px 0">Descargar .log</button></div>
+          <div role="log" aria-live="polite" style="display: flex; flex-direction: column; gap: 3px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.55; color: #C9D6E8; max-height: 300px; overflow: auto">
+            @for (l of vm.cur.logs; track $index) {<span [style.color]="l.c">{{ l.t }}</span>}
+          </div>
+        </section>
+      </div>
+    </main>

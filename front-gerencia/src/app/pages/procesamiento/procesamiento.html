@@ -1,0 +1,67 @@
+<main style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-size: 24px; font-weight: 700">Procesamiento geoespacial</h1>
+          <p style="margin: 0; font-size: 14px; color: #4A5A70">Pipeline <span style="font-family: 'JetBrains Mono', monospace">PIPE-costa-norte</span> · de las capas fuente al dataset final de modelado.</p>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4A5A70">Pipeline
+          <select style="height: 40px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF"><option>PIPE-costa-norte</option><option>PIPE-loreto</option></select>
+        </label>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px">
+        @for (s of vm.steps; track $index) {
+          <button type="button" (click)="s.pick($event)" [attr.aria-pressed]="s.sel" [style.border]="s.border" style="padding: 12px; border-radius: 10px; background: #FFFFFF; text-align: left; display: flex; flex-direction: column; gap: 8px; cursor: pointer; font-family: Inter, sans-serif; color: #0F1B2D; min-height: 96px">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80">{{ s.n }}</span>
+            <span style="font-size: 13px; font-weight: 600; line-height: 1.3">{{ s.t }}</span>
+            <span [style.background]="s.bg" [style.color]="s.fg" style="align-self: flex-start; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600">{{ s.st }}</span>
+          </button>
+        }
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <section style="flex: 2 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap">
+            <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5B6B80">Paso {{ vm.cur.n }}</span><h2 style="margin: 0; font-size: 20px; font-weight: 700">{{ vm.cur.t }}</h2><span style="font-size: 14px; color: #4A5A70; line-height: 1.5">{{ vm.cur.d }}</span></div>
+            <span [style.background]="vm.cur.bg" [style.color]="vm.cur.fg" style="align-self: flex-start; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600">{{ vm.cur.st }}</span>
+          </div>
+          @if (vm.cur.failed) {
+            <div style="padding: 12px 14px; border-radius: 10px; background: #FFF6F6; border: 1px solid #F1C4C4; font-size: 13px; line-height: 1.5; color: #5E2A2A"><strong style="color: #7E1F1F">PRC-0112 falló:</strong> la capa dem_piura.tif no declara CRS de origen. Asigna EPSG:4326 o ejecuta primero la homogeneización de CRS.</div>
+          }
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+            @for (c of vm.cur.cfg; track $index) {<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500; color: #4A5A70">{{ c.k }}<input type="text" [value]="c.v" style="height: 40px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; color: #0F1B2D"></label>}
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+            <div style="padding: 12px 14px; border-radius: 10px; background: #F6F8FB; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 600; color: #4A5A70">Entrada</span><span style="font-size: 13px; line-height: 1.5">{{ vm.cur.in }}</span></div>
+            <div style="padding: 12px 14px; border-radius: 10px; background: #F6F8FB; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 600; color: #4A5A70">Salida</span><span style="font-size: 13px; line-height: 1.5">{{ vm.cur.out }}</span></div>
+          </div>
+          @if (vm.queued) {
+            <div role="status" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 10px; background: #E8F0FD">
+              <span style="font-size: 13px; font-weight: 600; color: #183B6B">En cola · el proceso se ejecutará en el servidor de procesamiento</span>
+              <div style="height: 6px; border-radius: 3px; background: #C9D9F5; overflow: hidden"><div style="height: 6px; width: 8%; background: #1D5FD1"></div></div>
+              <span style="font-size: 12px; color: #4A5A70">Recibirás una notificación al terminar. Vista de diseño: no se ejecuta ningún proceso.</span>
+            </div>
+          }
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; border-top: 1px solid #EEF2F6; padding-top: 14px">
+            <button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #0F1B2D; cursor: pointer">Guardar configuración</button>
+            <button type="button" (click)="vm.run($event)" style="height: 44px; padding: 0 18px; border-radius: 8px; border: 0; background: #1D5FD1; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">{{ vm.runLabel }}</button>
+          </div>
+        </section>
+
+        <section style="flex: 1 1 300px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Capas en el pipeline</h2>
+          @for (l of vm.layers; track $index) {<div style="display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid #EEF2F6; font-size: 13px"><span style="font-weight: 500">{{ l.n }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4A5A70">{{ l.crs }}</span></div>}
+          <a routerLink="/datos/catalogo" style="font-size: 13px; font-weight: 600; padding: 6px 0">Agregar capa desde el catálogo →</a>
+        </section>
+      </div>
+
+      <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Historial de procesos</h2>
+        <div style="overflow-x: auto"><div style="min-width: 760px">
+          <div style="display: grid; grid-template-columns: 110px 1.6fr 1fr 1fr 110px 110px; gap: 12px; padding: 10px 12px; background: #F6F8FB; border-radius: 6px; font-size: 12px; font-weight: 600; color: #4A5A70"><span>ID</span><span>Paso</span><span>Usuario</span><span>Inicio</span><span>Duración</span><span>Estado</span></div>
+          @for (h of vm.history; track $index) {<div style="display: grid; grid-template-columns: 110px 1.6fr 1fr 1fr 110px 110px; gap: 12px; padding: 11px 12px; border-bottom: 1px solid #EEF2F6; font-size: 13px; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ h.id }}</span><span>{{ h.p }}</span><span style="color: #4A5A70">{{ h.u }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ h.f }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ h.d }}</span><span><span [style.background]="h.bg" [style.color]="h.fg" style="padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600">{{ h.s }}</span></span></div>}
+        </div></div>
+        <span style="font-size: 12px; color: #5B6B80">Historial DEMO.</span>
+      </section>
+    </main>

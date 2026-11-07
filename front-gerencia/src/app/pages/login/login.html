@@ -1,0 +1,84 @@
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: Inter, system-ui, sans-serif; color: #0F1B2D; background: #FFFFFF">
+
+  <section style="flex: 1 1 560px; box-sizing: border-box; gap: 40px; background: #0B1F3A; color: #FFFFFF; padding: 56px 64px; display: flex; flex-direction: column; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <svg width="40" height="40" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#13294B"></rect><path d="M8 22c3-3 5-3 8 0s5 3 8 0 4-2 4-2" stroke="#4BA3E3" stroke-width="2.4" fill="none" stroke-linecap="round"></path><path d="M8 16c3-3 5-3 8 0s5 3 8 0 4-2 4-2" stroke="#0E9F8E" stroke-width="2.4" fill="none" stroke-linecap="round"></path></svg>
+      <span style="font-size: 18px; font-weight: 700">Flood Intelligence</span>
+    </div>
+
+    <div style="display: flex; gap: 40px; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 20px; flex: 1">
+        <h1 style="margin: 0; font-size: 34px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">Predicción geoespacial de inundaciones y zonas de exposición</h1>
+        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #C9D6E8">Integra datos climáticos, topográficos, hidrológicos y territoriales; entrena y compara modelos de IA frente a un índice por reglas, y publica mapas de susceptibilidad con su población e infraestructura expuesta.</p>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          @for (p of vm.points; track $index) {
+            <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #E3EAF4"><span style="width: 6px; height: 6px; border-radius: 50%; background: #4BA3E3"></span>{{ p }}</div>
+          }
+        </div>
+      </div>
+      <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; align-items: center">
+        <div role="img" aria-label="Vista esquemática de susceptibilidad del Perú, datos de demostración" style="display: grid; grid-template-columns: repeat(20, 12px); grid-auto-rows: 12px; gap: 1px">
+          @for (c of vm.cells; track $index) {
+            <div [style.background]="c.bg" style="border-radius: 2px"></div>
+          }
+        </div>
+        <figcaption style="font-size: 11px; color: #9FB4CF"><span style="font-family: 'JetBrains Mono', monospace; color: #FFFFFF; background: #6B4FBB; padding: 1px 5px; border-radius: 3px; margin-right: 6px">DEMO</span>Vista esquemática</figcaption>
+      </figure>
+    </div>
+
+    <span style="font-size: 12px; color: #9FB4CF">Fuentes de referencia: SENAMHI · ANA · INEI · MINAM · IGN</span>
+  </section>
+
+  <section style="flex: 1 1 420px; display: flex; align-items: center; justify-content: center; padding: 56px 24px; background: #F3F5F8">
+    <div style="width: 100%; max-width: 420px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 16px; padding: 40px; display: flex; flex-direction: column; gap: 22px">
+
+      @if (vm.isLogin) {
+        <div style="display: flex; flex-direction: column; gap: 22px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">Iniciar sesión</h2>
+            <p style="margin: 0; font-size: 14px; color: #4A5A70">Accede con tu cuenta institucional.</p>
+          </div>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Correo institucional
+            <input type="email" placeholder="nombre@institucion.edu.pe" style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 12px; font: 14px Inter, sans-serif">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Contraseña
+            <span style="display: flex; align-items: center; height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 4px 0 12px">
+              <input [attr.type]="vm.pwType" value="contrasena" style="border: 0; flex: 1; min-width: 0; font: 14px Inter, sans-serif; outline-offset: 2px">
+              <button type="button" (click)="vm.togglePw($event)" style="height: 36px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: #1D5FD1; font: 600 13px Inter, sans-serif; cursor: pointer">{{ vm.pwLabel }}</button>
+            </span>
+          </label>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px">
+            <label style="display: flex; align-items: center; gap: 8px; color: #4A5A70"><input type="checkbox" style="width: 16px; height: 16px">Mantener sesión</label>
+            <button type="button" (click)="vm.goRecover($event)" style="border: 0; background: transparent; color: #1D5FD1; font: 600 13px Inter, sans-serif; cursor: pointer; padding: 8px 0">¿Olvidaste tu contraseña?</button>
+          </div>
+          <a routerLink="/dashboard" style="height: 48px; border-radius: 8px; background: #1D5FD1; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Ingresar</a>
+          <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #5B6B80">Acceso solo para usuarios registrados por un Administrador. Cada ingreso queda en la bitácora de auditoría.</p>
+        </div>
+      }
+
+      @if (vm.isRecover) {
+        <div style="display: flex; flex-direction: column; gap: 22px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">Recuperar contraseña</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #4A5A70">Te enviaremos un enlace válido por 30 minutos.</p>
+          </div>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Correo institucional
+            <input type="email" placeholder="nombre@institucion.edu.pe" style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 12px; font: 14px Inter, sans-serif">
+          </label>
+          <button type="button" (click)="vm.sendLink($event)" style="height: 48px; border-radius: 8px; border: 0; background: #1D5FD1; color: #FFFFFF; font: 600 15px Inter, sans-serif; cursor: pointer">Enviar enlace</button>
+          <button type="button" (click)="vm.goLogin($event)" style="height: 44px; border: 0; background: transparent; color: #1D5FD1; font: 600 14px Inter, sans-serif; cursor: pointer">← Volver a iniciar sesión</button>
+        </div>
+      }
+
+      @if (vm.isSent) {
+        <div style="display: flex; flex-direction: column; gap: 18px">
+          <div style="width: 48px; height: 48px; border-radius: 50%; background: #DDF2EE; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B7A6D" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></div>
+          <h2 style="margin: 0; font-size: 22px; font-weight: 700">Revisa tu correo</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #4A5A70">Si la cuenta existe, recibirás un enlace para crear una nueva contraseña.</p>
+          <button type="button" (click)="vm.goLogin($event)" style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; color: #0F1B2D; font: 600 14px Inter, sans-serif; cursor: pointer">Volver a iniciar sesión</button>
+        </div>
+      }
+
+    </div>
+  </section>
+</div>

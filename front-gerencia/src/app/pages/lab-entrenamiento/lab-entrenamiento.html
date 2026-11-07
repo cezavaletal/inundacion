@@ -1,0 +1,62 @@
+<main style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-size: 24px; font-weight: 700">Configuración de entrenamiento</h1>
+          <p style="margin: 0; font-size: 14px; color: #4A5A70">Paso 4 de 4 · EXP-0002 · 4 algoritmos + índice por reglas</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <a routerLink="/laboratorio/variables" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; color: #0F1B2D; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">← Variables</a>
+          @if (vm.valid) {<a routerLink="/laboratorio/ejecucion" style="height: 40px; padding: 0 16px; border-radius: 8px; background: #1D5FD1; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Iniciar entrenamiento</a>}
+          @if (vm.invalid) {<button type="button" disabled="" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #E3E8EF; color: #5B6B80; font: 600 14px Inter, sans-serif">Iniciar entrenamiento</button>}
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <section style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">División del dataset</h2>
+          <div style="display: flex; height: 28px; border-radius: 6px; overflow: hidden"><div [style.width]="vm.tw" style="background: #1D5FD1"></div><div [style.width]="vm.vw" style="background: #4BA3E3"></div><div [style.width]="vm.sw" style="background: #0B1F3A"></div></div>
+          @for (p of vm.parts; track $index) {
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 14px"><span [style.background]="p.c" style="width: 12px; height: 12px; border-radius: 3px"></span>{{ p.label }}</span>
+              <div style="display: flex; align-items: center; gap: 6px">
+                <button type="button" (click)="p.dec($event)" [attr.aria-label]="'Reducir ' + (p.label)" style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer">−</button>
+                <span style="width: 56px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 15px">{{ p.v }} %</span>
+                <button type="button" (click)="p.inc($event)" [attr.aria-label]="'Aumentar ' + (p.label)" style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer">+</button>
+              </div>
+            </div>
+          }
+          @if (vm.invalid) {<div role="alert" style="padding: 10px 12px; border-radius: 8px; background: #FFF6F6; border: 1px solid #F1C4C4; font-size: 13px; color: #7E1F1F">Validación fallida: los porcentajes suman {{ vm.sum }} %. Deben sumar 100 %.</div>}
+          <span style="font-size: 12px; line-height: 1.5; color: #5B6B80">La división respeta la estrategia del experimento: bloques espaciales completos se asignan a un solo conjunto.</span>
+        </section>
+
+        <section style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Validación</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px">
+            @for (v of vm.vals; track $index) {<button type="button" [attr.aria-pressed]="v.sel" (click)="v.pick($event)" [style.border]="v.border" [style.background]="v.bg" style="padding: 12px; border-radius: 10px; text-align: left; display: flex; flex-direction: column; gap: 4px; cursor: pointer; font-family: Inter, sans-serif; color: #0F1B2D"><span style="font-size: 14px; font-weight: 600">{{ v.t }}</span><span style="font-size: 12px; color: #4A5A70; line-height: 1.4">{{ v.d }}</span></button>}
+          </div>
+          <label style="display: flex; align-items: center; gap: 10px; font-size: 14px"><input type="checkbox" [checked]="vm.cv" (change)="vm.toggleCv($event)" style="width: 18px; height: 18px">Usar validación cruzada</label>
+          @if (vm.cv) {
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 8px; background: #F6F8FB"><span style="font-size: 14px">Número de folds</span><div style="display: flex; align-items: center; gap: 6px"><button type="button" (click)="vm.foldDec($event)" aria-label="Menos folds" style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; cursor: pointer">−</button><span style="width: 32px; text-align: center; font-family: 'JetBrains Mono', monospace">{{ vm.folds }}</span><button type="button" (click)="vm.foldInc($event)" aria-label="Más folds" style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; cursor: pointer">+</button></div></div>
+          }
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Clases desbalanceadas<select style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF"><option>Pesos por clase (class_weight)</option><option>Submuestreo de la clase mayoritaria</option><option>SMOTE (solo en entrenamiento)</option><option>Ninguna</option></select></label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Semilla aleatoria<input type="text" value="42" style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 12px; font: 14px 'JetBrains Mono', monospace"></label>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500">Métricas de evaluación</span><div style="display: flex; flex-wrap: wrap; gap: 6px">@for (m of vm.metrics; track $index) {<span [style.background]="m.bg" [style.color]="m.fg" style="padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600">{{ m.n }}</span>}</div></div>
+        </section>
+      </div>
+
+      <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center">
+          <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Hiperparámetros</h2><span style="font-size: 13px; color: #4A5A70">Valor inicial y espacio de búsqueda para la optimización</span></div>
+          <div role="tablist" aria-label="Modelo" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #E3E8EF; flex-wrap: wrap">
+            @for (t of vm.mtabs; track $index) {<button type="button" role="tab" [attr.aria-selected]="t.sel" (click)="t.pick($event)" [style.background]="t.bg" style="height: 36px; padding: 0 12px; border: 0; border-radius: 8px; font: 600 13px Inter, sans-serif; color: #0F1B2D; cursor: pointer">{{ t.label }}</button>}
+          </div>
+        </div>
+        <div style="overflow-x: auto"><div style="min-width: 640px">
+          <div style="display: grid; grid-template-columns: 1.3fr 1fr 1.4fr 1.8fr; gap: 12px; padding: 10px 12px; background: #F6F8FB; border-radius: 6px; font-size: 12px; font-weight: 600; color: #4A5A70"><span>Parámetro</span><span>Valor inicial</span><span>Espacio de búsqueda</span><span>Descripción</span></div>
+          @for (h of vm.hp; track $index) {<div style="display: grid; grid-template-columns: 1.3fr 1fr 1.4fr 1.8fr; gap: 12px; padding: 8px 12px; border-bottom: 1px solid #EEF2F6; align-items: center; font-size: 13px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500">{{ h.p }}</span><input type="text" [attr.aria-label]="'Valor inicial de ' + (h.p)" [value]="h.v" style="height: 36px; border-radius: 6px; border: 1px solid #C9D3DF; padding: 0 10px; font: 13px 'JetBrains Mono', monospace"><input type="text" [attr.aria-label]="'Espacio de búsqueda de ' + (h.p)" [value]="h.r" style="height: 36px; border-radius: 6px; border: 1px solid #C9D3DF; padding: 0 10px; font: 13px 'JetBrains Mono', monospace"><span style="color: #4A5A70">{{ h.d }}</span></div>}
+        </div></div>
+      </section>
+    </main>

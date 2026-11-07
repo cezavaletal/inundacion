@@ -1,0 +1,57 @@
+<main style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 24px; font-weight: 700">Configuración del experimento</h1>
+        <p style="margin: 0; font-size: 14px; color: #4A5A70">Paso 1 de 4 del laboratorio · Experimento → Algoritmos → Variables → Entrenamiento</p>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <div style="flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 600">Identificación y datos</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px">
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Nombre<input type="text" value="Llanuras amazónicas Loreto" style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 12px; font: 14px Inter, sans-serif"></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Dataset de entrenamiento<select style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF"><option>loreto_v0 · DEMO</option><option>costa_norte_v0 · DEMO</option></select></label>
+            </div>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Descripción<textarea rows="3" style="border-radius: 8px; border: 1px solid #C9D3DF; padding: 10px 12px; font: 14px Inter, sans-serif; resize: vertical">Comparar modelos para inundaciones por creciente de ríos amazónicos.</textarea></label>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px">
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Variable objetivo<select style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF"><option>inundado (0/1)</option></select></label>
+              <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Variables predictoras<a routerLink="/laboratorio/variables" style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: #0F1B2D; font-weight: 400">12 de 18 seleccionadas<span style="color: #1D5FD1; font-weight: 600">Editar</span></a></div>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Periodo de estudio<span style="display: flex; gap: 8px"><input type="text" aria-label="Año inicial" value="2000" style="height: 44px; width: 100%; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 12px; font: 14px 'JetBrains Mono', monospace"><input type="text" aria-label="Año final" value="2025" style="height: 44px; width: 100%; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 12px; font: 14px 'JetBrains Mono', monospace"></span></label>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500">Región geográfica</span>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px">@for (r of vm.regions; track $index) {<button type="button" [attr.aria-pressed]="r.sel" (click)="r.pick($event)" [style.border]="'1px solid ' + (r.border)" [style.background]="r.bg" [style.color]="r.fg" style="height: 36px; padding: 0 12px; border-radius: 999px; font: 600 13px Inter, sans-serif; cursor: pointer">{{ r.label }}</button>}</div>
+            </div>
+          </section>
+
+          <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Estrategia de división de datos</h2><span style="font-size: 13px; color: #4A5A70">Los datos espaciales están autocorrelacionados: la división aleatoria sobreestima el desempeño.</span></div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px">
+              @for (s of vm.splits; track $index) {<button type="button" [attr.aria-pressed]="s.sel" (click)="s.pick($event)" [style.border]="s.border" [style.background]="s.bg" style="padding: 14px; border-radius: 10px; text-align: left; display: flex; flex-direction: column; gap: 6px; cursor: pointer; font-family: Inter, sans-serif; color: #0F1B2D"><span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 14px; font-weight: 600">{{ s.t }}</span><span [style.color]="s.tagC" style="font-size: 11px; font-weight: 600">{{ s.tag }}</span></span><span style="font-size: 12px; line-height: 1.45; color: #4A5A70">{{ s.d }}</span></button>}
+            </div>
+            @if (vm.randomWarn) {
+              <div role="alert" style="padding: 12px 14px; border-radius: 10px; background: #FFF9EC; border: 1px solid #F2D9A6; font-size: 13px; line-height: 1.5; color: #5C4310"><strong>No recomendada para este dataset.</strong> El EDA detectó agrupamiento espacial de eventos (I de Moran 0.41, DEMO). Si la usas, el registro del experimento lo indicará como limitación.</div>
+            }
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Estrategia de validación<select style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF"><option>Validación cruzada espacial (GroupKFold)</option><option>Validación temporal (ventana deslizante)</option><option>Stratified K-Fold</option></select></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Semilla aleatoria<input type="text" value="42" style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 12px; font: 14px 'JetBrains Mono', monospace"></label>
+            </div>
+          </section>
+
+          <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Métricas objetivo</h2><span style="font-size: 13px; color: #4A5A70">La primera marcada guía la optimización y la selección.</span></div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px">
+              @for (m of vm.metrics; track $index) {<label style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 8px; background: #F6F8FB; cursor: pointer"><input type="checkbox" [checked]="m.on" (change)="m.toggle($event)" style="width: 16px; height: 16px; margin-top: 2px"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{ m.n }}</span><span [style.color]="m.nc" style="font-size: 12px; line-height: 1.4">{{ m.note }}</span></span></label>}
+            </div>
+          </section>
+        </div>
+
+        <aside style="flex: 1 1 300px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Resumen</h2>
+          @for (r of vm.summary; track $index) {<div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #EEF2F6; font-size: 13px"><span style="color: #4A5A70">{{ r.k }}</span><span style="font-weight: 500; text-align: right">{{ r.v }}</span></div>}
+          @if (vm.saved) {<span role="status" style="font-size: 13px; font-weight: 600; color: #0B7A6D">Guardado como borrador v1 · EXP-0002</span>}
+          <button type="button" (click)="vm.save($event)" style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #0F1B2D; cursor: pointer">Guardar borrador</button>
+          <a routerLink="/laboratorio/algoritmos" style="height: 44px; border-radius: 8px; background: #1D5FD1; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Continuar: algoritmos →</a>
+        </aside>
+      </div>
+    </main>

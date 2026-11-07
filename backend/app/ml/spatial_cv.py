@@ -80,3 +80,56 @@ def create_master_train_test_split(
         "temporal_test_idx": temporal_test_idx,
     }
 
+
+def get_nested_spatial_cv_splits(
+    df: pd.DataFrame,
+    n_outer: int = 5,
+    n_inner: int = 3,
+) -> List[Dict[str, Any]]:
+    """
+    Genera la estructura formal de Validación Cruzada Anidada Espacial (Nested CV 5x3 - Fase 2 Promptuario):
+    - 5 outer folds (cada bloque espacial actúa una vez como outer_val y los restantes como outer_train).
+    - Para cada outer_train, genera 3 inner folds estratificados para sintonización bayesiana con Optuna.
+    """
+    from sklearn.model_selection import StratifiedKFold
+
+    blocks = sorted(df["spatial_block"].astype(int).unique()) if "spatial_block" in df.columns else list(range(1, n_outer + 1))
+    nested_splits: List[Dict[str, Any]] = []
+
+    for k, blk in enumerate(blocks[:n_outer]):
+        if "spatial_block" in df.columns and len(blocks) >= n_outer:
+            val_mask = (df["spatial_block"].astype(int) == blk).values
+            outer_val_idx = np.where(val_mask)[0]
+            outer_train_idx = np.where(~val_mask)[0]
+        else:
+            skf_out = StratifiedKFold(n_splits=n_outer, shuffle=True, random_state=42)
+            splits_list = list(skf_out.split(df, df.get("flood_event_target", np.zeros(len(df)))))
+            outer_train_idx, outer_val_idx = splits_list[k]
+
+        # Inner splits sobre outer_train (k=3)
+        y_train = (
+            df.iloc[outer_train_idx]["flood_event_target"].values
+            if "flood_event_target" in df.columns
+            else np.zeros(len(outer_train_idx))
+        )
+        skf_in = StratifiedKFold(n_splits=n_inner, shuffle=True, random_state=42 + k)
+
+        inner_splits = []
+        for j, (in_tr_sub, in_val_sub) in enumerate(skf_in.split(outer_train_idx, y_train)):
+            inner_splits.append({
+                "inner_fold": j + 1,
+                "inner_train_idx": outer_train_idx[in_tr_sub],
+                "inner_val_idx": outer_train_idx[in_val_sub],
+            })
+
+        nested_splits.append({
+            "outer_fold": k + 1,
+            "outer_block_id": int(blk),
+            "outer_train_idx": outer_train_idx,
+            "outer_val_idx": outer_val_idx,
+            "inner_splits": inner_splits,
+        })
+
+    return nested_splits
+
+

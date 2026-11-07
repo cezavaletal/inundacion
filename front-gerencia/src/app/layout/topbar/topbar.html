@@ -1,0 +1,24 @@
+<header style="width: 100%; min-height: 64px; box-sizing: border-box; background: #FFFFFF; border-bottom: 1px solid #DDE3EA; font-family: Inter, system-ui, sans-serif; color: #0F1B2D; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; padding: 10px 24px">
+  <nav aria-label="Ruta de navegación" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5B6B80; flex: 1 1 260px; min-width: 0">
+    <a routerLink="/dashboard" style="color: #5B6B80; text-decoration: none">Inicio</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ vm.section }}</span>
+    <span aria-hidden="true">/</span>
+    <span style="color: #0F1B2D; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ vm.page }}</span>
+  </nav>
+  <label style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid #DDE3EA; background: #F6F8FB; flex: 0 1 340px; min-width: 200px">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6B80" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    <input type="search" aria-label="Buscar ubicaciones, datasets, modelos o experimentos" placeholder="Buscar distrito, dataset, modelo…" style="border: 0; background: transparent; outline-offset: 2px; flex: 1; min-width: 0; font: 14px Inter, sans-serif; color: #0F1B2D">
+    <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80; border: 1px solid #DDE3EA; border-radius: 4px; padding: 1px 5px">Ctrl K</span>
+  </label>
+  <div style="display: flex; align-items: center; gap: 8px">
+    <a routerLink="/notificaciones" aria-label="Centro de notificaciones, 3 sin leer" style="position: relative; width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #4A5A70">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
+      <span style="position: absolute; top: 8px; right: 8px; min-width: 16px; height: 16px; border-radius: 8px; background: #C62E2E; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span>
+    </a>
+    <a routerLink="/mapa-navegacion" style="display: flex; align-items: center; gap: 10px; padding: 4px 8px 4px 4px; border-radius: 8px; text-decoration: none; color: #0F1B2D; min-height: 44px; box-sizing: border-box">
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #13294B; color: #FFFFFF; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">IN</span>
+      <span style="display: flex; flex-direction: column; line-height: 1.2"><span style="font-size: 13px; font-weight: 600">Investigador/a</span><span style="font-size: 12px; color: #5B6B80">Rol: Investigador</span></span>
+    </a>
+  </div>
+</header>

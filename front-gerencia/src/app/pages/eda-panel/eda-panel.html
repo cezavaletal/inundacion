@@ -1,0 +1,64 @@
+<main style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-size: 24px; font-weight: 700">Panel EDA</h1>
+          <p style="margin: 0; font-size: 14px; color: #4A5A70">Resumen exploratorio del dataset de modelado antes de entrenar.</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4A5A70">Dataset
+            <select style="height: 40px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF"><option>costa_norte_v0 · DEMO</option><option>loreto_v0 · DEMO</option></select>
+          </label>
+          <button type="button" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #0F1B2D; cursor: pointer">Exportar EDA (PDF)</button>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 10px; background: #F4F0FF; border: 1px dashed #6B4FBB">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; color: #FFFFFF; background: #6B4FBB; padding: 3px 7px; border-radius: 4px">DEMO</span>
+        <span style="font-size: 13px; line-height: 1.45; color: #3B2E6E">Estadísticas calculadas sobre un dataset sintético para mostrar el diseño. Se recalculan automáticamente al conectar el dataset real.</span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px">
+        @for (k of vm.kpis; track $index) {
+          <div style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #4A5A70">{{ k.k }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 500">{{ k.v }}</span><span style="font-size: 12px; color: #5B6B80">{{ k.s }}</span></div>
+        }
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <section style="flex: 1 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Distribución de clases</h2><span style="font-size: 13px; color: #4A5A70">Variable objetivo «inundado» · n = 120 000 celdas muestreadas</span></div>
+          <div style="display: flex; height: 36px; border-radius: 6px; overflow: hidden"><div style="flex: 62; background: #C62E2E"></div><div style="flex: 938; background: #3FAE9C"></div></div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #C62E2E"></span>Inundado · 7 440 (6.2 %)</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #3FAE9C"></span>No inundado · 112 560</span></div>
+          <span style="font-size: 12px; color: #5B6B80">Fuente: etiquetas INDECI · DEMO · Unidades: celdas</span>
+          <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">Interpretación: fuerte desbalance (1 : 15). La evaluación debe centrarse en Recall y AUC-PR.</div>
+        </section>
+
+        <section style="flex: 2 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Distribución de variables</h2><span style="font-size: 13px; color: #4A5A70">Histogramas por clase · {{ vm.curVar }}</span></div>
+            <select aria-label="Variable" [value]="vm.v" (change)="vm.setV($event)" style="height: 40px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF"><option value="elev">Elevación</option><option value="pend">Pendiente</option><option value="dist">Distancia a ríos</option><option value="pmax">Precipitación máx. diaria</option></select>
+          </div>
+          <div style="display: flex; gap: 8px">
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+              <div style="height: 150px; display: flex; align-items: flex-end; gap: 3px; border-bottom: 1px solid #C9D3DF">
+                @for (b of vm.bins; track $index) {<div style="flex: 1; height: 100%; display: flex; align-items: flex-end; gap: 1px"><div [style.height]="b.neg" style="flex: 1; background: #3FAE9C; opacity: 0.85"></div><div [style.height]="b.pos" style="flex: 1; background: #C62E2E"></div></div>}
+              </div>
+              <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80"><span>{{ vm.xMin }}</span><span>{{ vm.xMax }}</span></div>
+            </div>
+          </div>
+          <span style="font-size: 12px; color: #5B6B80">Densidad normalizada por clase · Fuente: dataset DEMO · Unidades eje X: {{ vm.unit }}</span>
+          <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">{{ vm.interp }}</div>
+        </section>
+      </div>
+
+      <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Estadísticas descriptivas</h2><button type="button" style="border: 0; background: transparent; color: #1D5FD1; font: 600 13px Inter, sans-serif; cursor: pointer; padding: 6px 0">Exportar XLSX</button></div>
+        <div style="overflow-x: auto"><div style="min-width: 860px">
+          <div style="display: grid; grid-template-columns: 1.6fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr 0.9fr; gap: 8px; padding: 10px 12px; background: #F6F8FB; border-radius: 6px; font-size: 12px; font-weight: 600; color: #4A5A70"><span>Variable</span><span>Grupo</span><span>Unidad</span><span>Media</span><span>Mediana</span><span>Desv.</span><span>Mín.</span><span>Máx.</span><span>Faltantes</span></div>
+          @for (r of vm.stats; track $index) {<div style="display: grid; grid-template-columns: 1.6fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr 0.9fr; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #EEF2F6; font-size: 13px; align-items: center"><span style="font-weight: 500">{{ r.n }}</span><span style="color: #4A5A70">{{ r.g }}</span><span style="color: #4A5A70">{{ r.u }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ r.mean }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ r.med }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ r.sd }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ r.min }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ r.max }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ r.na }}</span></div>}
+        </div></div>
+      </section>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+        @for (l of vm.links; track $index) {<a [routerLink]="link(l.href)" style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: #0F1B2D"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80">{{ l.n }}</span><span style="font-size: 15px; font-weight: 600">{{ l.t }}</span><span style="font-size: 12px; line-height: 1.45; color: #4A5A70">{{ l.d }}</span></a>}
+      </div>
+    </main>

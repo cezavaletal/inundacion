@@ -1,0 +1,68 @@
+<main style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-size: 24px; font-weight: 700">Correlaciones y relaciones</h1>
+          <p style="margin: 0; font-size: 14px; color: #4A5A70">Haz clic en una celda de la matriz para ver la dispersión del par · valores DEMO</p>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4A5A70">Coeficiente
+          <select [value]="vm.method" (change)="vm.setMethod($event)" style="height: 40px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF"><option value="spearman">Spearman (recomendado)</option><option value="pearson">Pearson</option></select>
+        </label>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <section style="flex: 1 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Matriz de correlación</h2><span style="font-size: 13px; color: #4A5A70">Coeficiente de {{ vm.methodName }} entre predictoras</span></div>
+          <div style="overflow-x: auto">
+            <div style="display: grid; grid-template-columns: 96px repeat(9, 44px); gap: 2px; font-size: 11px; min-width: 520px">
+              <span></span>@for (n of vm.names; track $index) {<span style="text-align: center; font-weight: 600; color: #4A5A70">{{ n.s }}</span>}
+              @for (r of vm.rows; track $index) {
+                <span style="display: flex; align-items: center; font-weight: 600; color: #4A5A70">{{ r.n }}</span>
+                @for (c of r.cells; track $index) {<button type="button" (click)="c.pick($event)" [attr.aria-label]="c.label" [attr.title]="c.label" [style.border]="c.border" [style.background]="c.bg" [style.color]="c.fg" style="height: 40px; border-radius: 4px; font: 500 11px 'JetBrains Mono', monospace; cursor: pointer; padding: 0">{{ c.t }}</button>}
+              }
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80"><span>-1</span><div style="flex: 1; max-width: 240px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #1D5FD1, #FFFFFF, #C2570C)"></div><span>+1</span></div>
+          <span style="font-size: 12px; color: #5B6B80">Fuente: dataset DEMO · n = 120 000 celdas</span>
+          <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">Interpretación: dos pares superan |r| = 0.8 (TWI–flujo y precipitación acumulada–máxima). Mantener ambos variables del par infla la importancia compartida y dificulta la explicación.</div>
+        </section>
+
+        <section style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Dispersión · {{ vm.pairName }}</h2><span style="font-size: 13px; color: #4A5A70">Muestra de 150 celdas · r = {{ vm.pairR }}</span></div>
+          <div style="display: flex; gap: 6px">
+            <span style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; color: #5B6B80; text-align: center">{{ vm.yName }}</span>
+            <div role="img" [attr.aria-label]="'Diagrama de dispersión de ' + (vm.pairName)" style="position: relative; flex: 1; height: 240px; border-left: 1px solid #C9D3DF; border-bottom: 1px solid #C9D3DF; background: linear-gradient(#EEF2F6 1px, transparent 1px) 0 0 / 100% 60px">
+              @for (p of vm.pts; track $index) {<span [style.left]="p.x" [style.bottom]="p.y" [style.background]="p.c" style="position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; opacity: 0.7"></span>}
+            </div>
+          </div>
+          <span style="text-align: center; font-size: 11px; color: #5B6B80">{{ vm.xName }} (escala por rango)</span>
+          <div style="display: flex; gap: 14px; font-size: 12px"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #C62E2E"></span>Inundado</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #3FAE9C"></span>No inundado</span></div>
+          <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">{{ vm.pairInterp }}</div>
+        </section>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <section style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Boxplots por clase</h2><span style="font-size: 13px; color: #4A5A70">Variables estandarizadas (z) · caja p25–p75, bigotes p5–p95</span></div>
+          @for (b of vm.boxes; track $index) {
+            <div style="display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center">
+              <span style="font-size: 13px">{{ b.n }}</span>
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <div style="position: relative; height: 14px"><div [style.left]="b.pw1" [style.width]="b.pww" style="position: absolute; top: 6px; height: 2px; background: #8C1D1D"></div><div [style.left]="b.pq1" [style.width]="b.pqw" style="position: absolute; top: 0; height: 14px; background: #F9DCDC; border: 1px solid #C62E2E; box-sizing: border-box"></div><div [style.left]="b.pm" style="position: absolute; top: 0; height: 14px; width: 2px; background: #8C1D1D"></div></div>
+                <div style="position: relative; height: 14px"><div [style.left]="b.nw1" [style.width]="b.nww" style="position: absolute; top: 6px; height: 2px; background: #1C5D53"></div><div [style.left]="b.nq1" [style.width]="b.nqw" style="position: absolute; top: 0; height: 14px; background: #DDF2EE; border: 1px solid #3FAE9C; box-sizing: border-box"></div><div [style.left]="b.nm" style="position: absolute; top: 0; height: 14px; width: 2px; background: #1C5D53"></div></div>
+              </div>
+            </div>
+          }
+          <div style="display: flex; justify-content: space-between; padding-left: 130px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80"><span>-3</span><span>0</span><span>+3</span></div>
+          <span style="font-size: 12px; color: #5B6B80">Rojo: inundado · Turquesa: no inundado · DEMO</span>
+          <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">Interpretación: distancia a ríos, TWI y elevación muestran cajas sin solapamiento; la precipitación máxima solapa más, por lo que aporta menos por sí sola.</div>
+        </section>
+
+        <section style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Multicolinealidad (VIF)</h2><span style="font-size: 13px; color: #4A5A70">Umbral de revisión: VIF &gt; 5</span></div>
+          @for (v of vm.vif; track $index) {<div style="display: grid; grid-template-columns: 1.4fr 1fr 56px; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid #EEF2F6; font-size: 13px"><span>{{ v.n }}</span><div style="height: 8px; border-radius: 4px; background: #EEF2F6"><div [style.width]="v.w" [style.background]="v.c" style="height: 8px; border-radius: 4px"></div></div><span [style.color]="v.tc" [style.font-weight]="v.fw" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-align: right">{{ v.v }}</span></div>}
+          <div style="padding: 10px 12px; border-radius: 6px; background: #FFF9EC; border: 1px solid #F2D9A6; font-size: 13px; line-height: 1.45; color: #5C4310">Sugerencia: conservar TWI o acumulación de flujo, y una sola métrica de precipitación. La decisión final se registra en la configuración de variables.</div>
+          <a routerLink="/laboratorio/variables" style="font-size: 13px; font-weight: 600; padding: 6px 0">Ir a configuración de variables →</a>
+        </section>
+      </div>
+    </main>

@@ -57,7 +57,7 @@ with st.sidebar:
     st.caption("2,000 unidades espaciales calibradas con registros de INDECI y UNOSAT.")
     
     st.divider()
-    st.info("💡 Usa el menú superior izquierdo para navegar entre los 8 módulos de la plataforma.")
+    st.info("💡 Usa el menú superior izquierdo para navegar entre los 10 módulos de la plataforma.")
 
 # Encabezado principal
 st.title(APP_TITLE)
@@ -125,7 +125,9 @@ st.markdown("""
 * **04. Evaluación Científica:** Matrices de confusión interactivas, curvas ROC y contraste de hipótesis de Wilcoxon.
 * **05. Explicabilidad SHAP:** Análisis de interpretabilidad hidro-geomorfológica global y local.
 * **06. Visor Geoespacial:** Mapa interactivo con capas de susceptibilidad predicha, eventos INDECI y verdad de campo UNOSAT.
-* **07. Generador de Reportes:** Exportación con un solo clic de informes ejecutivos en PDF, Word (.docx) y Excel (.xlsx).
-* **08. Seguridad y Auditoría:** Gestión de perfiles y consulta en vivo de la bitácora de auditoría.
+* **07. Generador de Reportes:** Exportación con un solo clic de informes ejecutivos en PDF, Word (.docx) y Excel (.xlsx) a 600 DPI.
+* **08. Inferencia Individual y Severidad:** Predicción puntual en tiempo real, cálculo de severidad CENEPRED, IC 95% Bootstrap y explicabilidad SHAP local.
+* **09. Seguridad y Auditoría:** Gestión de perfiles y consulta en vivo de la bitácora de auditoría.
+* **10. Optimización Optuna UI:** Exploración bayesiana interactiva (TPE), historial de convergencia, importancia de hiperparámetros (fANOVA), coordenadas paralelas y cortes marginales a 300/600 DPI.
 """)
 

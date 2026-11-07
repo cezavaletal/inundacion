@@ -1,0 +1,9 @@
+<div class="shell">
+  <div class="shell__side">
+    <app-sidebar [active]="data().active" />
+  </div>
+  <div class="shell__content">
+    <app-topbar [section]="data().section" [page]="data().page" />
+    <router-outlet />
+  </div>
+</div>

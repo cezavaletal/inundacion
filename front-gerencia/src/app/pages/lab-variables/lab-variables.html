@@ -1,0 +1,56 @@
+<main style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-size: 24px; font-weight: 700">Configuración de variables</h1>
+          <p style="margin: 0; font-size: 14px; color: #4A5A70">Paso 3 de 4 · {{ vm.nSel }} de 18 predictoras seleccionadas</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+          <div role="tablist" aria-label="Modo de selección" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #E3E8EF">
+            @for (m of vm.modes; track $index) {<button type="button" role="tab" [attr.aria-selected]="m.sel" (click)="m.pick($event)" [style.background]="m.bg" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; font: 600 13px Inter, sans-serif; color: #0F1B2D; cursor: pointer">{{ m.label }}</button>}
+          </div>
+          <a routerLink="/laboratorio/entrenamiento" style="height: 40px; padding: 0 16px; border-radius: 8px; background: #1D5FD1; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Continuar: entrenamiento →</a>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 14px">
+        <div style="flex: 1 1 260px; background: #0B1F3A; color: #FFFFFF; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #9FB4CF; text-transform: uppercase; letter-spacing: 0.06em">Variable objetivo</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 18px">inundado ∈ &#123;0, 1&#125;</span><span style="font-size: 12px; color: #C9D6E8">Etiquetas de eventos INDECI · pseudo-ausencias estratificadas</span></div>
+        @if (vm.isAuto) {
+          <div style="flex: 2 1 420px; padding: 14px 16px; border-radius: 12px; background: #E8F0FD; border: 1px solid #B9CDF2; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 14px; font-weight: 600; color: #183B6B">Selección automática</span>
+            <span style="font-size: 13px; line-height: 1.5; color: #183B6B">Excluye variables con |r| &gt; 0.85 respecto a otra más informativa, VIF &gt; 5 o información mutua &lt; 0.02. Puedes ajustar el resultado manualmente.</span>
+            <button type="button" (click)="vm.applyAuto($event)" style="align-self: flex-start; height: 40px; padding: 0 14px; border-radius: 8px; border: 0; background: #1D5FD1; color: #FFFFFF; font: 600 13px Inter, sans-serif; cursor: pointer">Aplicar criterios</button>
+          </div>
+        }
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 16px">
+        @for (g of vm.groups; track $index) {
+          <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">{{ g.name }}</h2><span style="font-size: 12px; color: #5B6B80">{{ g.count }}</span></div>
+            @for (v of g.vars; track $index) {
+              <label [style.background]="v.bg" style="display: grid; grid-template-columns: 22px 1fr 110px 48px; gap: 10px; align-items: center; padding: 8px 6px; border-radius: 6px; cursor: pointer">
+                <input type="checkbox" [checked]="v.on" (change)="v.toggle($event)" style="width: 16px; height: 16px">
+                <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">{{ v.n }}</span>@if (v.hasFlag) {<span style="font-size: 11px; font-weight: 600; color: #8A3E06">{{ v.flag }}</span>}</span>
+                <span style="height: 8px; border-radius: 4px; background: #EEF2F6"><span [style.width]="v.w" style="display: block; height: 8px; border-radius: 4px; background: #1D5FD1"></span></span>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-align: right">{{ v.imp }}</span>
+              </label>
+            }
+          </section>
+        }
+      </div>
+      <span style="font-size: 12px; color: #5B6B80">Importancia preliminar: información mutua con la variable objetivo, calculada en el conjunto de entrenamiento · valores DEMO. No sustituye a SHAP.</span>
+
+      <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Variables excluidas y justificación</h2><span style="font-size: 13px; color: #4A5A70">Obligatoria para cada exclusión; queda en el registro del experimento.</span></div><a routerLink="/eda/correlaciones" style="font-size: 13px; font-weight: 600; padding: 6px 0">Ver matriz de correlación →</a></div>
+        @if (vm.hasExcl) {
+          @for (e of vm.excluded; track $index) {
+            <div style="display: grid; grid-template-columns: 200px 1fr; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid #EEF2F6">
+              <span style="font-size: 14px; font-weight: 500">{{ e.n }}</span>
+              <input type="text" [attr.aria-label]="'Justificación para excluir ' + (e.n)" [value]="e.why" placeholder="Escribe la justificación…" [style.border]="'1px solid ' + (e.border)" style="height: 40px; border-radius: 8px; padding: 0 12px; font: 13px Inter, sans-serif">
+            </div>
+          }
+        }
+        @if (vm.noExcl) {<span style="font-size: 14px; color: #4A5A70; padding: 12px 0">No hay variables excluidas.</span>}
+      </section>
+    </main>

@@ -1,0 +1,91 @@
+<main style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <a routerLink="/datos/catalogo" style="font-size: 13px; font-weight: 600; text-decoration: none">← Catálogo</a>
+          <h1 style="margin: 0; font-size: 24px; font-weight: 700">Precipitación diaria PISCO</h1>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: #4A5A70">
+            <span style="padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #DDF2EE; color: #0B7A6D">Validado</span>
+            <span>SENAMHI · NetCDF · 0.1° · v2.1</span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #FFFFFF; background: #6B4FBB; padding: 2px 6px; border-radius: 4px">DEMO en estadísticas</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <a routerLink="/datos/calidad" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; color: #0F1B2D; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Ver calidad</a>
+          <button type="button" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; color: #0F1B2D; font: 600 14px Inter, sans-serif; cursor: pointer">Descargar metadatos</button>
+          <a routerLink="/datos/procesamiento" style="height: 40px; padding: 0 16px; border-radius: 8px; background: #1D5FD1; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Procesar</a>
+        </div>
+      </div>
+
+      <div role="tablist" aria-label="Secciones del dataset" style="display: flex; gap: 2px; border-bottom: 1px solid #DDE3EA; overflow-x: auto">
+        @for (t of vm.tabs; track $index) {<button type="button" role="tab" [attr.aria-selected]="t.sel" (click)="t.pick($event)" [style.border-bottom]="'2px solid ' + (t.line)" [style.color]="t.fg" style="height: 44px; padding: 0 16px; border: 0; background: transparent; font: 600 14px Inter, sans-serif; cursor: pointer; white-space: nowrap">{{ t.label }}</button>}
+      </div>
+
+      @if (vm.tMeta) {
+        <div style="display: flex; flex-wrap: wrap; gap: 16px">
+          <section style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 4px">
+            <h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">Metadatos</h2>
+            @for (m of vm.meta; track $index) {<div style="display: grid; grid-template-columns: 180px 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid #EEF2F6; font-size: 14px"><span style="color: #4A5A70">{{ m.k }}</span><span style="font-weight: 500">{{ m.v }}</span></div>}
+          </section>
+          <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+            <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+              <h2 style="margin: 0; font-size: 16px; font-weight: 600">Cobertura espacial</h2>
+              <div aria-label="Cobertura nacional completa" role="img" style="align-self: center; display: grid; grid-template-columns: repeat(20, 10px); grid-auto-rows: 10px; gap: 1px">
+                @for (c of vm.cov; track $index) {<div [style.background]="c"></div>}
+              </div>
+              <span style="font-size: 12px; color: #5B6B80">Extensión: -81.4° a -68.6° lon · -18.4° a 0.0° lat · 100 % del territorio</span>
+            </section>
+            <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+              <h2 style="margin: 0; font-size: 16px; font-weight: 600">Cobertura temporal</h2>
+              <div style="display: flex; height: 18px; border-radius: 4px; overflow: hidden"><div style="flex: 45; background: #1D5FD1"></div><div style="flex: 1; background: #F2C94C"></div></div>
+              <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4A5A70"><span>1981-01-01</span><span>2026-10-31</span></div>
+              <span style="font-size: 12px; color: #5B6B80">Amarillo: periodo provisional pendiente de control de calidad.</span>
+            </section>
+          </div>
+        </div>
+      }
+
+      @if (vm.tVars) {
+        <div style="display: flex; flex-wrap: wrap; gap: 16px">
+          <section style="flex: 1 1 460px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+            <h2 style="margin: 0 0 6px; font-size: 16px; font-weight: 600">Variables</h2>
+            <div style="display: grid; grid-template-columns: 1.4fr 0.8fr 0.8fr 0.8fr 0.8fr; padding: 8px 10px; background: #F6F8FB; border-radius: 6px; font-size: 12px; font-weight: 600; color: #4A5A70"><span>Variable</span><span>Unidad</span><span>Media</span><span>Máx.</span><span>Faltantes</span></div>
+            @for (v of vm.vars; track $index) {<button type="button" (click)="v.pick($event)" [attr.aria-pressed]="v.sel" [style.background]="v.bg" style="display: grid; grid-template-columns: 1.4fr 0.8fr 0.8fr 0.8fr 0.8fr; padding: 11px 10px; border: 0; border-radius: 6px; font: 13px Inter, sans-serif; color: #0F1B2D; text-align: left; cursor: pointer"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500">{{ v.n }}</span><span>{{ v.u }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ v.m }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ v.x }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ v.na }}</span></button>}
+          </section>
+          <section style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Distribución · {{ vm.curVar }}</h2><span style="font-size: 13px; color: #4A5A70">Histograma de días con lluvia (escala logarítmica en frecuencia)</span></div>
+            <div style="height: 150px; display: flex; align-items: flex-end; gap: 3px; border-bottom: 1px solid #C9D3DF">
+              @for (h of vm.hist; track $index) {<div [style.height]="h" style="flex: 1; background: #4BA3E3; border-radius: 2px 2px 0 0"></div>}
+            </div>
+            <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80"><span>0</span><span>{{ vm.histMax }}</span></div>
+            <span style="font-size: 12px; color: #5B6B80">Fuente: PISCO · valores DEMO · Unidades: {{ vm.curUnit }}</span>
+            <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">Interpretación: distribución muy sesgada a la derecha; los eventos extremos son pocos pero determinantes. Conviene usar percentiles y no la media.</div>
+          </section>
+        </div>
+      }
+
+      @if (vm.tQual) {
+        <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; gap: 8px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Valores faltantes por año</h2><a routerLink="/datos/calidad" style="font-size: 13px; font-weight: 600; padding: 6px 0">Reporte de calidad completo →</a></div>
+          <div style="height: 140px; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid #C9D3DF">
+            @for (m of vm.missing; track $index) {<div [attr.title]="(m.y) + ': ' + (m.v) + ' %'" [style.height]="m.h" [style.background]="m.c" style="flex: 1; border-radius: 2px 2px 0 0"></div>}
+          </div>
+          <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80"><span>1981</span><span>2003</span><span>2026</span></div>
+          <span style="font-size: 12px; color: #5B6B80">Fuente: control de calidad interno · DEMO · Unidades: % de celdas-día sin dato · Naranja: sobre el umbral de 5 %</span>
+          <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">Interpretación: los faltantes se concentran en los primeros años; para entrenamiento se recomienda usar el periodo 2000 en adelante.</div>
+        </section>
+      }
+
+      @if (vm.tHist) {
+        <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 4px">
+          <h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">Historial de procesamiento</h2>
+          @for (h of vm.history; track $index) {<div style="display: grid; grid-template-columns: 150px 110px 1fr 140px 110px; gap: 12px; padding: 11px 0; border-top: 1px solid #EEF2F6; font-size: 13px; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ h.f }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ h.id }}</span><span>{{ h.a }}</span><span style="color: #4A5A70">{{ h.u }}</span><span><span [style.background]="h.bg" [style.color]="h.fg" style="padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600">{{ h.s }}</span></span></div>}
+        </section>
+      }
+
+      @if (vm.tRel) {
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px">
+          @for (r of vm.related; track $index) {<a routerLink="/datos/detalle" style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: #0F1B2D"><span style="font-size: 15px; font-weight: 600">{{ r.n }}</span><span style="font-size: 13px; color: #4A5A70">{{ r.src }}</span><span style="font-size: 12px; color: #5B6B80; line-height: 1.45">{{ r.why }}</span></a>}
+        </div>
+      }
+    </main>

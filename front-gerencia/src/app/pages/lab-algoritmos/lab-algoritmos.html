@@ -1,0 +1,51 @@
+<main style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-size: 24px; font-weight: 700">Selección de algoritmos</h1>
+          <p style="margin: 0; font-size: 14px; color: #4A5A70">Paso 2 de 4 · {{ vm.count }} seleccionados para comparar + índice por reglas como referencia</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <a routerLink="/laboratorio/experimento" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; color: #0F1B2D; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">← Experimento</a>
+          <a routerLink="/laboratorio/variables" style="height: 40px; padding: 0 16px; border-radius: 8px; background: #1D5FD1; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Continuar: variables →</a>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <div style="flex: 1 1 300px; max-width: 380px; display: flex; flex-direction: column; gap: 8px">
+          @for (a of vm.algos; track $index) {
+            <div [style.border]="a.border" [style.background]="a.bg" style="display: flex; align-items: stretch; border-radius: 12px; overflow: hidden">
+              <label style="display: flex; align-items: center; padding: 0 14px; cursor: pointer"><input type="checkbox" [attr.aria-label]="'Incluir ' + (a.n)" [checked]="a.on" (change)="a.toggle($event)" style="width: 18px; height: 18px"></label>
+              <button type="button" (click)="a.focus($event)" style="flex: 1; padding: 14px 14px 14px 0; border: 0; background: transparent; text-align: left; display: flex; flex-direction: column; gap: 4px; cursor: pointer; font-family: Inter, sans-serif; color: #0F1B2D"><span style="font-size: 15px; font-weight: 600">{{ a.n }}</span><span style="font-size: 12px; color: #4A5A70">{{ a.family }}</span></button>
+            </div>
+          }
+          <div style="padding: 14px; border-radius: 12px; border: 1px dashed #9FB0C4; background: #F6F8FB; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 15px; font-weight: 600">Índice de susceptibilidad por reglas</span>
+            <span style="font-size: 12px; line-height: 1.45; color: #4A5A70">Línea base obligatoria: suma ponderada de factores con pesos de criterio experto. Se evalúa con los mismos datos y métricas.</span>
+          </div>
+        </div>
+
+        <section style="flex: 2 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap">
+            <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5B6B80">{{ vm.cur.family }}</span><h2 style="margin: 0; font-size: 22px; font-weight: 700">{{ vm.cur.n }}</h2></div>
+            <span [style.background]="vm.cur.stBg" [style.color]="vm.cur.stFg" style="align-self: flex-start; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600">{{ vm.cur.st }}</span>
+          </div>
+          <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #2B3A50">{{ vm.cur.d }}</p>
+          <div style="padding: 14px; border-radius: 10px; background: #F6F8FB; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 600; color: #4A5A70">Funcionamiento</span><span style="font-size: 14px; line-height: 1.55">{{ vm.cur.how }}</span></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px">
+            <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: #0B7A6D">Ventajas</span>@for (p of vm.cur.pros; track $index) {<span style="font-size: 13px; line-height: 1.5; padding-left: 14px; border-left: 2px solid #3FAE9C">{{ p }}</span>}</div>
+            <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: #8A3E06">Limitaciones</span>@for (p of vm.cur.cons; track $index) {<span style="font-size: 13px; line-height: 1.5; padding-left: 14px; border-left: 2px solid #EE8434">{{ p }}</span>}</div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px">
+            <div style="padding: 14px; border-radius: 10px; border: 1px solid #DDE3EA; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 600; color: #4A5A70">Tipo de entrada</span><span style="font-size: 14px; line-height: 1.5">{{ vm.cur.input }}</span></div>
+            <div style="padding: 14px; border-radius: 10px; border: 1px solid #DDE3EA; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 600; color: #4A5A70">Requerimientos de datos</span><span style="font-size: 14px; line-height: 1.5">{{ vm.cur.req }}</span></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600">Parámetros configurables</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">@for (p of vm.cur.params; track $index) {<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 10px; border-radius: 6px; background: #EEF1F5">{{ p }}</span>}</div>
+          </div>
+          @if (vm.cur.warn) {
+            <div role="alert" style="padding: 12px 14px; border-radius: 10px; background: #FFF9EC; border: 1px solid #F2D9A6; font-size: 13px; line-height: 1.5; color: #5C4310"><strong>Requiere preparación adicional:</strong> el dataset actual es tabular. Genera parches raster de 32 × 32 celdas y secuencias de 7 días en <a routerLink="/datos/procesamiento">Procesamiento</a> antes de entrenar.</div>
+          }
+        </section>
+      </div>
+    </main>

@@ -1,0 +1,40 @@
+<nav aria-label="Navegación principal" [style.width]="vm.width" style="min-height: 100vh; box-sizing: border-box; background: #0B1F3A; color: #FFFFFF; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 20px; padding: 18px 12px">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px">
+    <a routerLink="/dashboard" style="display: flex; align-items: center; gap: 10px; color: #FFFFFF; text-decoration: none">
+      <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#13294B"></rect><path d="M8 22c3-3 5-3 8 0s5 3 8 0 4-2 4-2" stroke="#4BA3E3" stroke-width="2.4" fill="none" stroke-linecap="round"></path><path d="M8 16c3-3 5-3 8 0s5 3 8 0 4-2 4-2" stroke="#0E9F8E" stroke-width="2.4" fill="none" stroke-linecap="round"></path></svg>
+      @if (vm.expanded) {
+        <span style="display: flex; flex-direction: column; line-height: 1.1"><span style="font-size: 15px; font-weight: 700">Flood Intelligence</span><span style="font-size: 11px; color: #9FB4CF">Predicción geoespacial</span></span>
+      }
+    </a>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 2px; flex: 1">
+    @for (m of vm.modules; track $index) {
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a [routerLink]="link(m.href)" [attr.title]="m.label" [style.color]="m.fg" [style.background]="m.bg" [style.font-weight]="m.weight" style="display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 10px; border-radius: 8px; text-decoration: none; font-size: 14px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path [attr.d]="m.d"></path></svg>
+          @if (vm.expanded) {<span style="flex: 1">{{ m.label }}</span>}
+        </a>
+        @if (m.open) {
+          <div style="display: flex; flex-direction: column; gap: 1px; padding: 2px 0 6px 42px">
+            @for (c of m.children; track $index) {
+              <a [routerLink]="link(c.href)" [style.color]="c.fg" [style.background]="c.bg" style="display: flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 6px; font-size: 13px; text-decoration: none">{{ c.t }}</a>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  @if (vm.expanded) {
+    <div style="border: 1px solid #284B78; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #9FB4CF">Modelo activo</span>
+      <span style="font-size: 13px; font-weight: 600">Ninguno publicado</span>
+      <span style="font-size: 12px; color: #9FB4CF">Pendiente de entrenamiento real</span>
+    </div>
+  }
+  <button type="button" (click)="vm.toggle($event)" [attr.aria-label]="vm.toggleLabel" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: 8px; border: 0; background: transparent; color: #C9D6E8; font: 500 13px Inter, sans-serif; cursor: pointer">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path [attr.d]="vm.toggleIcon"></path></svg>
+    @if (vm.expanded) {<span>Contraer menú</span>}
+  </button>
+</nav>

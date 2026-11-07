@@ -1,0 +1,53 @@
+<main style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-size: 24px; font-weight: 700">Catálogo de datasets</h1>
+          <p style="margin: 0; font-size: 14px; color: #4A5A70">Fuentes climáticas, topográficas, hidrológicas, territoriales y de exposición disponibles para análisis.</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <a routerLink="/datos/procesamiento" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; color: #0F1B2D; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Procesamiento</a>
+          <a routerLink="/datos/importacion" style="height: 40px; padding: 0 16px; border-radius: 8px; background: #1D5FD1; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Importar dataset</a>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px">
+        @for (k of vm.stats; track $index) {
+          <div style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #4A5A70">{{ k.k }}</span><span [style.color]="k.c" style="font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 500">{{ k.v }}</span></div>
+        }
+      </div>
+
+      <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+          <label style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9D3DF; flex: 1 1 260px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6B80" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+            <input type="search" aria-label="Buscar por nombre o fuente" placeholder="Buscar por nombre o fuente" [value]="vm.q" (input)="vm.setQ($event)" style="border: 0; flex: 1; min-width: 0; font: 14px Inter, sans-serif">
+          </label>
+          <select aria-label="Estado de validación" [value]="vm.st" (change)="vm.setSt($event)" style="height: 40px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF"><option value="all">Todos los estados</option><option value="Validado">Validado</option><option value="En revisión">En revisión</option><option value="Con errores">Con errores</option></select>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          @for (c of vm.chips; track $index) {<button type="button" [attr.aria-pressed]="c.sel" (click)="c.pick($event)" [style.border]="'1px solid ' + (c.border)" [style.background]="c.bg" [style.color]="c.fg" style="height: 34px; padding: 0 12px; border-radius: 999px; font: 600 13px Inter, sans-serif; cursor: pointer">{{ c.label }}</button>}
+        </div>
+
+        @if (vm.hasRows) {
+          <div style="overflow-x: auto; border: 1px solid #EEF2F6; border-radius: 8px">
+            <div style="min-width: 1240px">
+              <div style="display: grid; grid-template-columns: 2.2fr 1.3fr 1fr 0.8fr 0.9fr 1fr 1fr 1fr 1fr 0.9fr; gap: 10px; padding: 10px 14px; background: #F6F8FB; font-size: 12px; font-weight: 600; color: #4A5A70"><span>Nombre</span><span>Fuente</span><span>Tipo</span><span>Formato</span><span>Resolución</span><span>Cobertura geográfica</span><span>Cobertura temporal</span><span>Actualización</span><span>Validación</span><span style="text-align: right">Registros</span></div>
+              @for (r of vm.rows; track $index) {
+                <div style="display: grid; grid-template-columns: 2.2fr 1.3fr 1fr 0.8fr 0.9fr 1fr 1fr 1fr 1fr 0.9fr; gap: 10px; padding: 12px 14px; border-top: 1px solid #EEF2F6; font-size: 13px; align-items: center">
+                  <a routerLink="/datos/detalle" style="font-weight: 600">{{ r.n }}</a><span>{{ r.src }}</span><span>{{ r.t }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ r.f }}</span><span>{{ r.res }}</span><span>{{ r.geo }}</span><span>{{ r.tmp }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ r.upd }}</span><span><span [style.background]="r.bg" [style.color]="r.fg" style="padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap">{{ r.v }}</span></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-align: right">{{ r.rec }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+        @if (vm.noRows) {
+          <div style="padding: 36px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><span style="font-size: 15px; font-weight: 600">Ningún dataset coincide con los filtros</span><button type="button" (click)="vm.reset($event)" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Limpiar filtros</button></div>
+        }
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; color: #4A5A70">
+          <span>{{ vm.countText }} · nombres de fuentes reales; número de registros y fechas DEMO</span>
+          <div style="display: flex; gap: 6px"><button type="button" aria-label="Página anterior" disabled="" style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF">‹</button><span style="height: 36px; padding: 0 12px; display: flex; align-items: center; border-radius: 8px; background: #0B1F3A; color: #FFFFFF; font-weight: 600">1</span><button type="button" aria-label="Página siguiente" disabled="" style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF">›</button></div>
+        </div>
+      </section>
+    </main>

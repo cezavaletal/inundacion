@@ -1,0 +1,104 @@
+<main style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 3px 8px; border-radius: 6px; background: #0B1F3A; color: #FFFFFF">EXP-0001</span>
+            <span style="padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #EEF1F5; color: #4A5A70">Borrador</span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #FFFFFF; background: #6B4FBB; padding: 2px 6px; border-radius: 4px">DEMO</span>
+          </div>
+          <h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">Susceptibilidad a inundaciones · costa norte</h1>
+          <p style="margin: 0; font-size: 14px; color: #4A5A70">Piura, Tumbes y Lambayeque · desde el dataset hasta la publicación y el monitoreo del modelo.</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <a routerLink="/mapa-navegacion" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; color: #0F1B2D; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Registro de experimentos</a>
+          <button type="button" (click)="vm.toggleLog($event)" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; color: #0F1B2D; font: 600 14px Inter, sans-serif; cursor: pointer">{{ vm.logLabel }}</button>
+        </div>
+      </div>
+
+      <div style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; font-size: 13px; flex-wrap: wrap; gap: 8px"><span style="font-weight: 600">Progreso del flujo</span><span style="color: #4A5A70">{{ vm.doneCount }} de 23 etapas configuradas · 0 ejecutadas con datos reales</span></div>
+        <div style="display: flex; gap: 3px">
+          @for (s of vm.steps; track $index) {<button type="button" (click)="s.pick($event)" [attr.aria-label]="'Etapa ' + (s.n) + ': ' + (s.title)" [attr.title]="(s.n) + '. ' + (s.title)" [style.background]="s.bar" style="flex: 1; height: 10px; padding: 0; border: 0; border-radius: 3px; cursor: pointer"></button>}
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          @for (p of vm.phases; track $index) {<span [style.background]="p.bg" [style.color]="p.fg" style="font-size: 12px; padding: 4px 10px; border-radius: 999px; font-weight: 600">{{ p.name }} · {{ p.range }}</span>}
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+
+        <nav aria-label="Etapas del flujo" style="flex: 1 1 280px; max-width: 320px; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px">
+          @for (s of vm.steps; track $index) {
+            <div style="display: flex; flex-direction: column">
+              @if (s.phaseStart) {<span style="padding: 10px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5B6B80">{{ s.phase }}</span>}
+              <button type="button" (click)="s.pick($event)" [attr.aria-current]="s.current" [style.background]="s.rowBg" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 10px; border-radius: 8px; border: 0; text-align: left; cursor: pointer; font: 14px Inter, sans-serif; color: #0F1B2D">
+                <span [style.background]="s.dotBg" [style.color]="s.dotFg" [style.border]="'1px solid ' + (s.dotBorder)" style="width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500">{{ s.n }}</span>
+                <span [style.font-weight]="s.weight" style="flex: 1">{{ s.title }}</span>
+              </button>
+            </div>
+          }
+        </nav>
+
+        <section style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <div style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 18px">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5B6B80">Etapa {{ vm.cur.n }} de 23 · {{ vm.cur.phase }}</span>
+                <h2 style="margin: 0; font-size: 22px; font-weight: 700">{{ vm.cur.title }}</h2>
+              </div>
+              <span [style.background]="vm.cur.stBg" [style.color]="vm.cur.stFg" style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600"><span [style.background]="vm.cur.stFg" style="width: 7px; height: 7px; border-radius: 50%"></span>{{ vm.cur.status }}</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px">
+              <div style="padding: 14px; border-radius: 10px; background: #F6F8FB; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 600; color: #4A5A70">Objetivo</span><span style="font-size: 14px; line-height: 1.5">{{ vm.cur.obj }}</span></div>
+              <div style="padding: 14px; border-radius: 10px; background: #F6F8FB; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 600; color: #4A5A70">Datos de entrada</span><span style="font-size: 14px; line-height: 1.5">{{ vm.cur.input }}</span></div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <span style="font-size: 13px; font-weight: 600">Configuración</span>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px">
+                @for (c of vm.cur.config; track $index) {
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500; color: #4A5A70">{{ c.k }}
+                    <input type="text" [value]="c.v" style="height: 40px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; color: #0F1B2D">
+                  </label>
+                }
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600">Proceso</span><span style="font-size: 14px; line-height: 1.55; color: #2B3A50">{{ vm.cur.process }}</span></div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px">
+              <div style="padding: 16px; border-radius: 10px; border: 1px dashed #B8C3D1; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 600; color: #4A5A70">Resultados</span><span style="font-size: 14px; line-height: 1.5; color: #4A5A70">{{ vm.cur.result }}</span></div>
+              <div style="padding: 16px; border-radius: 10px; background: #EEF5FD; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 600; color: #183B6B">Interpretación</span><span style="font-size: 14px; line-height: 1.5; color: #183B6B">{{ vm.cur.interp }}</span></div>
+            </div>
+
+            <div style="padding: 14px 16px; border-radius: 10px; background: #FFF9EC; border: 1px solid #F2D9A6; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 600; color: #6B4600">Criterios para continuar</span><span style="font-size: 14px; line-height: 1.5; color: #5C4310">{{ vm.cur.criteria }}</span></div>
+
+            @if (vm.cur.isPast) {
+              <div style="padding: 12px 14px; border-radius: 8px; background: #F6F8FB; border: 1px solid #DDE3EA; font-size: 13px; line-height: 1.5; color: #2B3A50">Trazabilidad: editar esta etapa crea la versión v2 de su configuración y marca como desactualizadas las etapas siguientes. La v1 queda en el registro del experimento.</div>
+            }
+
+            <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-top: 1px solid #EEF2F6; padding-top: 16px">
+              <button type="button" (click)="vm.prev($event)" [disabled]="vm.isFirst" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; color: #0F1B2D; font: 600 14px Inter, sans-serif; cursor: pointer">← Etapa anterior</button>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap">
+                <button type="button" (click)="vm.saveStep($event)" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; color: #0F1B2D; font: 600 14px Inter, sans-serif; cursor: pointer">Guardar configuración</button>
+                <button type="button" (click)="vm.next($event)" [disabled]="vm.isLast" style="height: 44px; padding: 0 18px; border-radius: 8px; border: 0; background: #1D5FD1; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Siguiente etapa →</button>
+              </div>
+            </div>
+            @if (vm.saved) {<span role="status" style="font-size: 13px; color: #0B7A6D; font-weight: 600">Configuración guardada como nueva versión. No se ejecutó ningún proceso.</span>}
+          </div>
+
+          @if (vm.showLog) {
+            <div style="background: #0B1F3A; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 8px; color: #C9D6E8; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.6">
+              <span style="font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; color: #FFFFFF">Historial de cambios del experimento</span>
+              <span>2026-11-07 09:42 · EXP-0001 creado · borrador</span>
+              <span>2026-11-07 09:44 · etapa 01 dataset v1 · costa_norte_v0 (DEMO)</span>
+              <span>2026-11-07 09:51 · etapa 02 reglas de calidad v1</span>
+              <span>2026-11-07 09:58 · etapa 03 configuración EDA v1</span>
+              <span>Sin ejecuciones registradas</span>
+            </div>
+          }
+        </section>
+      </div>
+    </main>

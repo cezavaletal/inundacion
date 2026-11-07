@@ -1,0 +1,43 @@
+<main style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 24px; font-weight: 700">Análisis topográfico e hidrológico</h1>
+        <p style="margin: 0; font-size: 14px; color: #4A5A70">Variables derivadas del DEM SRTM 30 m y de la red hidrográfica ANA · costa norte · valores DEMO</p>
+      </div>
+
+      <div role="tablist" aria-label="Variable" style="display: flex; flex-wrap: wrap; gap: 6px">
+        @for (t of vm.tabs; track $index) {<button type="button" role="tab" [attr.aria-selected]="t.sel" (click)="t.pick($event)" [style.border]="'1px solid ' + (t.border)" [style.background]="t.bg" [style.color]="t.fg" style="height: 40px; padding: 0 14px; border-radius: 999px; font: 600 13px Inter, sans-serif; cursor: pointer">{{ t.label }}</button>}
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <section style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; gap: 8px"><div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Mapa · {{ vm.cur.n }}</h2><span style="font-size: 13px; color: #4A5A70">{{ vm.cur.how }}</span></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #FFFFFF; background: #6B4FBB; padding: 2px 6px; border-radius: 4px; align-self: flex-start">DEMO</span></div>
+          <div role="img" [attr.aria-label]="'Mapa esquemático de ' + (vm.cur.n)" style="align-self: center; display: grid; grid-template-columns: repeat(18, 18px); grid-auto-rows: 18px; gap: 1px">
+            @for (c of vm.cells; track $index) {<div [style.background]="c"></div>}
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; height: 10px; border-radius: 3px; overflow: hidden">@for (b of vm.pal; track $index) {<div [style.background]="b" style="flex: 1"></div>}</div><div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80"><span>{{ vm.cur.lo }}</span><span>{{ vm.cur.hi }}</span></div></div>
+          <span style="font-size: 12px; color: #5B6B80">Fuente: {{ vm.cur.src }} · Unidades: {{ vm.cur.u }}</span>
+          <div style="display: flex; gap: 12px"><button type="button" style="border: 0; background: transparent; color: #1D5FD1; font: 600 12px Inter, sans-serif; cursor: pointer; padding: 6px 0">Mapa PNG</button><button type="button" style="border: 0; background: transparent; color: #1D5FD1; font: 600 12px Inter, sans-serif; cursor: pointer; padding: 6px 0">Mapa PDF</button></div>
+        </section>
+
+        <section style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Distribución por clase · {{ vm.cur.n }}</h2><span style="font-size: 13px; color: #4A5A70">Densidad normalizada · inundado frente a no inundado</span></div>
+          <div style="height: 170px; display: flex; align-items: flex-end; gap: 3px; border-bottom: 1px solid #C9D3DF">
+            @for (b of vm.bins; track $index) {<div style="flex: 1; height: 100%; display: flex; align-items: flex-end; gap: 1px"><div [style.height]="b.neg" style="flex: 1; background: #3FAE9C"></div><div [style.height]="b.pos" style="flex: 1; background: #C62E2E"></div></div>}
+          </div>
+          <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80"><span>{{ vm.cur.lo }}</span><span>{{ vm.cur.hi }}</span></div>
+          <div style="display: flex; gap: 14px; font-size: 12px"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #C62E2E"></span>Inundado</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #3FAE9C"></span>No inundado</span></div>
+          <span style="font-size: 12px; color: #5B6B80">Fuente: dataset DEMO · Unidades eje X: {{ vm.cur.u }}</span>
+          <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">{{ vm.cur.i }}</div>
+        </section>
+      </div>
+
+      <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Comparación entre clases</h2><span style="font-size: 13px; color: #4A5A70">Mediana por clase y tamaño del efecto (d de Cohen)</span></div><button type="button" style="border: 0; background: transparent; color: #1D5FD1; font: 600 13px Inter, sans-serif; cursor: pointer; padding: 6px 0">Exportar XLSX</button></div>
+        <div style="overflow-x: auto"><div style="min-width: 720px">
+          <div style="display: grid; grid-template-columns: 1.6fr 0.8fr 1fr 1fr 1.6fr; gap: 10px; padding: 10px 12px; background: #F6F8FB; border-radius: 6px; font-size: 12px; font-weight: 600; color: #4A5A70"><span>Variable</span><span>Unidad</span><span>Mediana inundado</span><span>Mediana no inundado</span><span>Tamaño del efecto</span></div>
+          @for (r of vm.table; track $index) {<div style="display: grid; grid-template-columns: 1.6fr 0.8fr 1fr 1fr 1.6fr; gap: 10px; padding: 11px 12px; border-bottom: 1px solid #EEF2F6; font-size: 13px; align-items: center"><span style="font-weight: 500">{{ r.n }}</span><span style="color: #4A5A70">{{ r.u }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ r.a }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ r.b }}</span><span style="display: flex; align-items: center; gap: 8px"><span style="width: 90px; height: 8px; border-radius: 4px; background: #EEF2F6"><span [style.width]="r.w" style="display: block; height: 8px; border-radius: 4px; background: #1D5FD1"></span></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ r.d }}</span></span></div>}
+        </div></div>
+        <span style="font-size: 12px; color: #5B6B80">Valores DEMO. |d| ≥ 0.8 se considera un efecto grande.</span>
+      </section>
+    </main>

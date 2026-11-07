@@ -1,0 +1,100 @@
+<main style="width: 100%; max-width: 1080px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 24px; font-weight: 700">Importar dataset</h1>
+        <p style="margin: 0; font-size: 14px; color: #4A5A70">Sube, valida, previsualiza y confirma. Nada se agrega al catálogo hasta el último paso.</p>
+      </div>
+
+      <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px">
+        @for (s of vm.steps; track $index) {
+          <li [style.border]="'1px solid ' + (s.border)" style="flex: 1 1 180px; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; background: #FFFFFF">
+            <span [style.background]="s.dotBg" [style.color]="s.dotFg" style="width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{ s.mark }}</span>
+            <span [style.font-weight]="s.w" style="font-size: 14px">{{ s.label }}</span>
+          </li>
+        }
+      </ol>
+
+      <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+
+        @if (vm.is0) {
+          <div style="display: flex; flex-direction: column; gap: 18px">
+            <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600">Formato</span>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px">
+                @for (f of vm.formats; track $index) {
+                  <button type="button" [attr.aria-pressed]="f.sel" (click)="f.pick($event)" [style.border]="f.border" [style.background]="f.bg" style="padding: 14px; border-radius: 10px; text-align: left; display: flex; flex-direction: column; gap: 4px; cursor: pointer; font-family: Inter, sans-serif; color: #0F1B2D"><span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 500">{{ f.id }}</span><span style="font-size: 12px; color: #4A5A70; line-height: 1.4">{{ f.d }}</span></button>
+                }
+              </div>
+            </div>
+            <div style="border: 2px dashed #B8C3D1; border-radius: 12px; padding: 36px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; background: #F9FAFC">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1D5FD1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+              <span style="font-size: 15px; font-weight: 600">Arrastra el archivo aquí</span>
+              <span style="font-size: 13px; color: #4A5A70">{{ vm.hint }} · máximo 2 GB</span>
+              <button type="button" (click)="vm.choose($event)" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Seleccionar archivo</button>
+            </div>
+            @if (vm.hasFile) {
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #F6F8FB; border: 1px solid #DDE3EA"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; flex: 1">centros_poblados_piura.csv · 4.8 MB</span><button type="button" (click)="vm.removeFile($event)" style="height: 36px; padding: 0 12px; border-radius: 8px; border: 0; background: transparent; color: #A32A2A; font: 600 13px Inter, sans-serif; cursor: pointer">Quitar</button></div>
+            }
+          </div>
+        }
+
+        @if (vm.is1) {
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 10px; background: #FFF9EC; border: 1px solid #F2D9A6; font-size: 14px; color: #5C4310"><strong>Validación fallida:</strong> 2 errores y 1 advertencia. Corrige el archivo o excluye las filas afectadas.</div>
+            @for (c of vm.checks; track $index) {
+              <div style="display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #EEF2F6; align-items: flex-start">
+                <span [style.background]="c.bg" [style.color]="c.fg" style="width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">{{ c.icon }}</span>
+                <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{ c.t }}</span><span style="font-size: 13px; color: #4A5A70; line-height: 1.45">{{ c.d }}</span></div>
+              </div>
+            }
+            <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 12px 14px; border-radius: 8px; background: #F6F8FB"><input type="checkbox" [checked]="vm.exclude" (change)="vm.toggleExclude($event)" style="width: 18px; height: 18px">Excluir las 37 filas con error y continuar (quedarán en el reporte de importación)</label>
+          </div>
+        }
+
+        @if (vm.is2) {
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">CRS detectado<input type="text" value="EPSG:4326 · WGS 84" readonly="" style="height: 44px; border-radius: 8px; border: 1px solid #DDE3EA; background: #F6F8FB; padding: 0 12px; font: 14px 'JetBrains Mono', monospace"></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">CRS de destino<select style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px 'JetBrains Mono', monospace; background: #FFFFFF"><option>EPSG:32717 · UTM 17S</option><option>EPSG:32718 · UTM 18S</option><option>EPSG:4326 · WGS 84</option></select></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Columna latitud<select style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF"><option>lat</option><option>y</option></select></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Columna longitud<select style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF"><option>lon</option><option>x</option></select></label>
+            </div>
+            <span style="font-size: 13px; font-weight: 600">Previsualización · primeras 5 de 2 863 filas válidas</span>
+            <div style="overflow-x: auto; border: 1px solid #EEF2F6; border-radius: 8px"><div style="min-width: 640px">
+              <div style="display: grid; grid-template-columns: 1fr 2fr 1fr 1fr 1fr 1fr; padding: 10px 12px; background: #F6F8FB; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #4A5A70"><span>ubigeo</span><span>nombre</span><span>lat</span><span>lon</span><span>pob_2017</span><span>viviendas</span></div>
+              @for (p of vm.preview; track $index) {<div style="display: grid; grid-template-columns: 1fr 2fr 1fr 1fr 1fr 1fr; padding: 10px 12px; border-top: 1px solid #EEF2F6; font-family: 'JetBrains Mono', monospace; font-size: 12px"><span>{{ p.u }}</span><span style="font-family: Inter, sans-serif; font-size: 13px">{{ p.n }}</span><span>{{ p.lat }}</span><span>{{ p.lon }}</span><span>{{ p.pop }}</span><span>{{ p.viv }}</span></div>}
+            </div></div>
+            <span style="font-size: 12px; color: #5B6B80">Valores de previsualización DEMO.</span>
+          </div>
+        }
+
+        @if (vm.is3) {
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Nombre en el catálogo<input type="text" value="Centros poblados · Piura" style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 12px; font: 14px Inter, sans-serif"></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Tipo de información<select style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF"><option>Exposición</option><option>Territorial</option></select></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Fuente<input type="text" value="INEI · Censo 2017" style="height: 44px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 12px; font: 14px Inter, sans-serif"></label>
+            </div>
+            @for (r of vm.summary; track $index) {<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #EEF2F6; font-size: 14px"><span style="color: #4A5A70">{{ r.k }}</span><span style="font-weight: 500">{{ r.v }}</span></div>}
+          </div>
+        }
+
+        @if (vm.isDone) {
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px; text-align: center">
+            <div style="width: 52px; height: 52px; border-radius: 50%; background: #DDF2EE; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B7A6D" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></div>
+            <span style="font-size: 18px; font-weight: 700">Dataset importado</span>
+            <span style="font-size: 14px; color: #4A5A70; max-width: 420px; line-height: 1.5">2 863 filas en el catálogo con estado «En revisión». 37 filas excluidas quedaron en el reporte.</span>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center">
+              <a routerLink="/datos/detalle" style="height: 44px; padding: 0 16px; border-radius: 8px; background: #1D5FD1; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Ver detalle</a>
+              <a routerLink="/datos/catalogo" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #C9D3DF; color: #0F1B2D; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Ir al catálogo</a>
+            </div>
+          </div>
+        }
+
+        @if (vm.showNav) {
+          <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-top: 1px solid #EEF2F6; padding-top: 16px">
+            <button type="button" (click)="vm.back($event)" [disabled]="vm.is0" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #0F1B2D; cursor: pointer">← Atrás</button>
+            <button type="button" (click)="vm.next($event)" [disabled]="vm.blocked" [style.background]="vm.nextBg" [style.color]="vm.nextFg" style="height: 44px; padding: 0 18px; border-radius: 8px; border: 0; font: 600 14px Inter, sans-serif; cursor: pointer">{{ vm.nextLabel }}</button>
+          </div>
+        }
+      </section>
+    </main>
