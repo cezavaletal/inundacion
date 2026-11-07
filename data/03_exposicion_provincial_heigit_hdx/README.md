@@ -1,10 +1,18 @@
 # Dataset 03: Indicadores de Exposición Territorial y Vulnerabilidad ante Inundaciones a Nivel Provincial
 
-## 1. Identificación y Fuente
-* **Fuente Oficial:** HeiGIT (Heidelberg Institute for Geoinformation Technology) / HDX (Humanitarian Data Exchange - UN OCHA).
+## 1. Identificación, Fuentes y Enlaces Oficiales
+* **Fuentes Oficiales:** HeiGIT (Heidelberg Institute for Geoinformation Technology) / HDX (Humanitarian Data Exchange - UN OCHA).
 * **Licencia:** Creative Commons Attribution 4.0 International (CC-BY 4.0).
 * **Origen de Datos:** `REAL_PUBLIC`
 * **Nivel Territorial:** Nivel provincial (196 provincias del Perú / Código PCODE ADM2).
+
+### Enlaces Oficiales de Consulta y Descarga
+* **Portal del Dataset en HDX:**  
+  [https://data.humdata.org/dataset/peru-risk-assessment-indicators](https://data.humdata.org/dataset/peru-risk-assessment-indicators)
+* **Enlace de Descarga Directa del CSV:**  
+  [https://hot.storage.heigit.org/heigit-hdx-public/risk_assessment_inputs/per/PER_ADM2_flood_exposure.csv](https://hot.storage.heigit.org/heigit-hdx-public/risk_assessment_inputs/per/PER_ADM2_flood_exposure.csv)
+* **Portal Institucional de HeiGIT:**  
+  [https://heigit.org/](https://heigit.org/)
 
 ---
 
@@ -39,4 +47,3 @@ Las variables están estructuradas para 4 periodos de retorno hidrológico:
 ## 4. Aplicación en el Proyecto (CRISP-DM)
 * **Fase 6: Exposición Territorial:** Al cruzar la probabilidad de inundación generada por el modelo de IA con este inventario de elementos expuestos, se cuantifica el **Riesgo Territorial** (Riesgo = Susceptibilidad $\times$ Exposición $\times$ Vulnerabilidad).
 * **Generación de Reportes Automatizados:** Alimenta los reportes técnicos en PDF, Word y Excel del sistema con cifras auditadas de infraestructura y población vulnerable.
-

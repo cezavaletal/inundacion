@@ -1,12 +1,20 @@
 # Dataset 02: Huella Satelital Oficial de Inundación en Piura y Lambayeque (Sentinel-2 / UNOSAT)
 
-## 1. Identificación y Fuente
-* **Fuente Oficial:** UNOSAT (United Nations Satellite Centre - UNITAR) / Programa Copernicus (ESA).
+## 1. Identificación, Fuentes y Enlaces Oficiales
+* **Fuente Oficial:** UNOSAT (United Nations Satellite Centre - UNITAR) / Programa Copernicus (ESA) en colaboración con HDX (UN OCHA).
 * **Misión / Sensor:** Satélite multiespectral Copernicus Sentinel-2 (resolución espacial 10 m).
 * **Licencia:** Datos Abiertos de las Naciones Unidas (Open Data / Humanitarian Use).
 * **Origen de Datos:** `REAL_PUBLIC`
 * **Evento Histórico:** Inundaciones asociadas al **Ciclón Yaku y Fenómeno El Niño Costero** (Marzo - Abril 2023).
 * **Sistema de Referencia:** Coordenadas Geográficas WGS84 (`EPSG:4326`).
+
+### Enlaces Oficiales de Consulta y Descarga
+* **Portal del Dataset en HDX:**  
+  [https://data.humdata.org/dataset/satellite-detected-water-extents-over-lambayeque-and-piura-province-provinces-peru-as-of-1-april-2023](https://data.humdata.org/dataset/satellite-detected-water-extents-over-lambayeque-and-piura-province-provinces-peru-as-of-1-april-2023)
+* **Enlace de Descarga Directa del Shapefile Oficial (33.1 MB ZIP):**  
+  [https://unosat.org/static/unosat_filesystem/3555/FL0230321PER_SHP.zip](https://unosat.org/static/unosat_filesystem/3555/FL0230321PER_SHP.zip)
+* **Portal Principal de UNOSAT (UNITAR):**  
+  [https://unosat.org/](https://unosat.org/)
 
 ---
 
@@ -32,4 +40,3 @@ Este dataset cubre directamente la cuenca piloto del proyecto:
 ## 4. Aplicación en el Proyecto (CRISP-DM)
 * **Verdad de Campo Satelital:** Proporciona los polígonos reales de desborde fluvial y anegamiento superficial para contrastar directamente con el **Mapa de Susceptibilidad** generado por los algoritmos de IA.
 * **Cálculo de Métricas Espaciales:** Permite evaluar métricas de concordancia espacial como el índice de Jaccard (IoU), precisión por celda y detección de falsos positivos en zonas de llanura aluvial.
-

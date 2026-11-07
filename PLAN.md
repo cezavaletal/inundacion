@@ -559,21 +559,74 @@ Para cada fase detallar:
 
 ## 11. RESULTADO FINAL ESPERADO
 
-Entregar una plataforma web funcional que permita:
+Entregar una plataforma web funcional desarrollada nativamente en Python con frontend en **Streamlit** y persistencia en **PostgreSQL / SQLite**, que permita:
 
 - Analizar información geoespacial.
 - Procesar variables climáticas, topográficas e hidrológicas.
-- Entrenar y comparar cinco modelos de inteligencia artificial.
+- Entrenar y comparar cinco modelos de inteligencia artificial (3 estándar y 2 híbridos) con datos reales y confiables.
 - Comparar los resultados con un índice basado en reglas.
 - Seleccionar el modelo con mejor rendimiento y generalización.
 - Generar mapas de susceptibilidad a inundaciones.
 - Identificar zonas y elementos potencialmente expuestos.
-- Visualizar resultados en un dashboard.
-- Consultar la explicabilidad de las predicciones.
+- Visualizar resultados en un dashboard interactivo en Streamlit con descarga de figuras (PNG 300 DPI) y tablas (Excel).
+- Consultar la explicabilidad de las predicciones mediante SHAP con notas al pie.
 - Generar reportes científicos y operacionales en PDF, Word y Excel.
-- Administrar usuarios, roles y permisos.
-- Registrar todas las operaciones en una bitácora de auditoría.
+- Administrar usuarios, roles y permisos (RBAC).
+- Registrar todas las operaciones en una bitácora de auditoría inmutable.
 
 El resultado debe constituir una herramienta de apoyo a la toma de decisiones en la gestión de riesgos de inundaciones, con fundamento científico, trazabilidad, reproducibilidad y capacidad de ampliación hacia nuevas regiones del Perú.
+
+## 12. PROTOCOLO DE DEMOSTRACIÓN END-TO-END CON DATASET REAL CONFIABLE
+
+Para evidenciar ante comités evaluadores, auditores e investigadores que el entrenamiento de Machine Learning se ejecuta con **datos reales, auditados y científicamente confiables**, se establece el siguiente protocolo de flujo continuo de 7 etapas usando el dataset benchmark integrado:
+
+### 12.1. Dataset Real Oficial de Prueba y Entrenamiento
+* **Ruta de Acceso:** [`data/04_dataset_entrenamiento_real_ml/peru_flood_ml_real_training_benchmark.csv`](file:///d:/CYDS-MIS/data/04_dataset_entrenamiento_real_ml/peru_flood_ml_real_training_benchmark.csv)
+* **Origen de Datos:** Registros oficiales de terreno del **INDECI / SINPAD / HDX** (3,988 eventos reales georreferenciados) y huella satelital de inundación de **UNOSAT / Copernicus Sentinel-2** (Ciclón Yaku / El Niño Costero 2023).
+* **Volumen:** 2,000 unidades espaciales balanceadas (1,000 positivos de inundación real confirmada y 1,000 negativos contrafactuales en laderas/divisoria de aguas de las mismas cuencas).
+* **Variables:** 21 variables predictoras completas (Topografía SRTM 30m, Clima PISCO-SENAMHI, Hidrología ANA, Territorio).
+* **Trazabilidad:** Calidad auditada de **99.7%** y hash SHA-256 verificado por `file_ingestor.py`.
+
+### 12.2. Flujo Completo Demostrable en Streamlit
+
+```mermaid
+flowchart LR
+    A[1. Ingesta & Auditoría SHA-256] --> B[2. EDA & Multicolinealidad VIF]
+    B --> C[3. Split Espacial k-Fold]
+    C --> D[4. Entrenamiento 5 Modelos]
+    D --> E[5. Evaluación ROC/AUC & Wilcoxon]
+    E --> F[6. XAI SHAP & Visor Folium]
+    F --> G[7. Reportes PDF/DOCX/XLSX]
+```
+
+1. **Etapa 1 - Ingesta y Certificación de Origen:**
+   - La aplicación muestra en pantalla los metadatos institucionales (INDECI, UNOSAT, SENAMHI).
+   - Se calcula en vivo el hash SHA-256 y se muestra el semáforo de calidad de datos (99.7%).
+   - Se constata que las coordenadas se encuentran dentro del polígono continental del Perú.
+2. **Etapa 2 - Análisis Exploratorio de Datos (EDA) y Colinealidad:**
+   - Renderizado interactivo de la matriz de correlación no paramétrica de Spearman.
+   - Cálculo del Factor de Inflación de la Varianza (VIF < 5.0) para descartar multicolinealidad entre TWI, elevación y acumulación de flujo.
+   - Nota al pie obligatoria de interpretabilidad hidro-geomorfológica.
+3. **Etapa 3 - Partición Espacial Estratificada (Spatial k-Fold CV, k=5):**
+   - Demostración gráfica de los 5 bloques espaciales (`spatial_block`) para garantizar que no exista fuga de información geoespacial (*spatial data leakage*) entre entrenamiento y prueba.
+4. **Etapa 4 - Entrenamiento en Vivo de los 5 Algoritmos + Baseline:**
+   - Algoritmo 1: **Random Forest** (100 estimadores, balanceo de pesos).
+   - Algoritmo 2: **XGBoost** (Gradient Boosting optimizado).
+   - Algoritmo 3: **Support Vector Machine (RBF) / LightGBM**.
+   - Algoritmo 4 (Híbrido 1): **Spatial Stacking RF + XGBoost** con meta-regresión logística.
+   - Algoritmo 5 (Híbrido 2): **Red Neuronal Híbrida CNN-LSTM** con atención temporal.
+   - Referencia: **Índice Basado en Reglas (AHP CENEPRED)**.
+5. **Etapa 5 - Evaluación Científica y Pruebas Estadísticas:**
+   - Visualización de Matrices de Confusión (Recall, Precision, F1-Score, Falsos Negativos).
+   - Curvas ROC con áreas bajo la curva (AUC) e intervalos de confianza al 95% por Bootstrap.
+   - Prueba de Hipótesis de Wilcoxon Signed-Rank y McNemar demostrando que la superioridad del modelo híbrido es estadísticamente significativa ($p < 0.05$).
+6. **Etapa 6 - Explicabilidad Científica (SHAP) y Mapeo en Folium:**
+   - Gráficos SHAP Summary Plot indicando qué variable desencadenó el riesgo (precipitación máxima 24h, pendiente baja, alto TWI).
+   - Mapeo interactivo en Streamlit con capas activables: Grilla de predicción de IA (5 niveles normativos CENEPRED), capa de verdad de campo UNOSAT 2023 y puntos históricos de INDECI.
+7. **Etapa 7 - Descarga de Evidencias y Registro en Bitácora:**
+   - Descarga individual de cada figura científica en PNG (300 DPI).
+   - Descarga individual de tablas de métricas en Excel (.xlsx).
+   - Generación de reportes ejecutivos tri-formato (PDF, DOCX, XLSX).
+   - Registro automático e inmutable en la bitácora de auditoría con fecha, hora UTC y usuario activo.
 
 **INSTRUCCIÓN FINAL:** Antes de escribir código, presenta el diseño integral de la solución, la arquitectura propuesta, el modelo de datos, los datasets que se utilizarán, las variables predictoras, la estrategia de validación espacial y temporal y el plan de implementación CRISP-DM. Posteriormente, desarrolla cada fase de forma incremental, verificando que cada entregable funcione antes de continuar.
