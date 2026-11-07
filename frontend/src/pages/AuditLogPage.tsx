@@ -94,24 +94,28 @@ export const AuditLogPage: React.FC = () => {
       {/* Tabla de Bitácora y Auditoría */}
       <ScientificFigureCard
         figureNumber="Tabla 9.1"
+        isTable={true}
         title="Bitácora Inmutable de Auditoría y Trazabilidad Operacional"
         subtitle="Registra inicios/cierres de sesión, usuario, rol, IP, módulo, datasets, predicciones, modelos y reportes"
         source="Módulo de Seguridad y Auditoría SIPGI-IA"
         units="Eventos cronológicos (UTC)"
         exportData={logs.map((l: any) => ({
-          id: l.id,
-          fecha_hora: l.timestamp,
-          usuario: l.username,
-          rol: l.role,
-          ip: l.ip_address,
-          modulo: l.module,
-          accion: l.action,
-          recurso: l.resource_id,
-          estado: l.status,
-          detalles: JSON.stringify(l.details),
+          ID_Evento: l.id,
+          Fecha_Hora_Registro: l.timestamp,
+          Usuario_Responsable: l.username,
+          Rol_Usuario: l.role,
+          Direccion_IP: l.ip_address,
+          Modulo_Afectado: l.module,
+          Accion_Ejecutada: l.action,
+          Recurso_Identificador: l.resource_id,
+          Estado_Operacion: l.status,
+          Detalles_JSON: JSON.stringify(l.details),
         }))}
         exportFileName="tabla_9_1_bitacora_auditoria"
-        technicalInterpretation="Permite realizar auditorías integrales de seguridad y reproducibilidad científica sobre cada operación ejecutada en la plataforma."
+        technicalInterpretation="Implementa una bitácora append-only estructurada con captura de dirección IP cliente, timestamp ISO 8601 en UTC y carga útil en JSON. Permite auditorías forenses y reproducibilidad científica sobre cada decisión operativa."
+        resultsExplanation="Asegura el cumplimiento de los estándares de gobierno digital y la Ley de Protección de Datos Personales, registrando cada inferencia de IA y descarga de reporte oficial."
+        didacticGuide="1. Los eventos se ordenan cronológicamente del más reciente al más antiguo. 2. La columna 'Acción' clasifica la operación (LOGIN, RUN_PREDICTION, RETRAIN_MODELS, EXPORT_REPORT). 3. Haga clic en 'Guardar en Excel (.xlsx)' para exportar la bitácora completa para su auditoría periódica."
+        limitations="Los registros de auditoría no pueden ser eliminados ni editados desde la interfaz para asegurar inmutabilidad legal."
       >
         <div className="overflow-x-auto max-h-[500px]">
           <table className="w-full text-xs text-left border-collapse">

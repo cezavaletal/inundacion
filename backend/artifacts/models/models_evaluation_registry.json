@@ -9,9 +9,9 @@
     "bootstrap_iterations": 300,
     "target_variable": "flood_event_target (Ocurrencia bajo Condiciones Meteorológicas y Topográficas)"
   },
-  "champion_model_key": "RANDOM_FOREST",
-  "champion_display_name": "Random Forest (Ensamble Bagging)",
-  "selection_justification": "Modelo RANDOM_FOREST activado para inferencia operacional tras verificación estadística.",
+  "champion_model_key": "LIGHTGBM",
+  "champion_display_name": "LightGBM (Histogram Leaf-Wise GBDT)",
+  "selection_justification": "Se selecciona el modelo 'LightGBM (Histogram Leaf-Wise GBDT)' (LIGHTGBM) como modelo activo de producción al alcanzar el mayor puntaje multicriterio de gestión de riesgos (0.9829). En el conjunto de evaluación espacial común supera al Índice Basado en Reglas con un Recall (Sensibilidad) de 0.9665 (+0.3352), AUC-PR de 0.9982 (+0.0160), F1-Score de 0.9746 y AUC-ROC de 0.9945. La ganancia de discriminación es estadísticamente significativa en la prueba de DeLong (ΔAUC = +0.0443, p = 0.00073) y en la prueba pareada de McNemar (χ² = 48.25, p = 0.00000), respondiendo afirmativamente a la pregunta de investigación.",
   "research_question_conclusion": "Se selecciona el modelo 'LightGBM (Histogram Leaf-Wise GBDT)' (LIGHTGBM) como modelo activo de producción al alcanzar el mayor puntaje multicriterio de gestión de riesgos (0.9829). En el conjunto de evaluación espacial común supera al Índice Basado en Reglas con un Recall (Sensibilidad) de 0.9665 (+0.3352), AUC-PR de 0.9982 (+0.0160), F1-Score de 0.9746 y AUC-ROC de 0.9945. La ganancia de discriminación es estadísticamente significativa en la prueba de DeLong (ΔAUC = +0.0443, p = 0.00073) y en la prueba pareada de McNemar (χ² = 48.25, p = 0.00000), respondiendo afirmativamente a la pregunta de investigación.",
   "models": [
     {
@@ -617,7 +617,7 @@
       ],
       "application_conditions": "Útil como línea base preliminar en cuencas sin registros históricos hidrometeorológicos.",
       "is_selected_champion": false,
-      "trained_at": "2026-10-31T21:02:09.291283+00:00"
+      "trained_at": "2026-11-07T15:50:35.822287+00:00"
     },
     {
       "model_key": "RANDOM_FOREST",
@@ -1173,8 +1173,8 @@
         "Fronteras de decisión ortogonales pueden requerir árboles profundos."
       ],
       "application_conditions": "Adecuado para cartografía de susceptibilidad regional con variables tabulares heterogéneas.",
-      "is_selected_champion": true,
-      "trained_at": "2026-10-31T21:02:09.947945+00:00",
+      "is_selected_champion": false,
+      "trained_at": "2026-11-07T15:50:36.672293+00:00",
       "selection_composite_score": 0.9802
     },
     {
@@ -1750,7 +1750,7 @@
       ],
       "application_conditions": "Recomendado para predicción de alta precisión en datos tabulares geoespaciales.",
       "is_selected_champion": false,
-      "trained_at": "2026-10-31T21:02:10.607664+00:00",
+      "trained_at": "2026-11-07T15:50:37.572702+00:00",
       "selection_composite_score": 0.9772
     },
     {
@@ -2313,8 +2313,8 @@
         "El crecimiento leaf-wise puede sobreajustar en muestras pequeñas si no se controla num_leaves."
       ],
       "application_conditions": "Óptimo cuando se escala la grilla nacional a millones de celdas.",
-      "is_selected_champion": false,
-      "trained_at": "2026-10-31T21:02:11.270016+00:00",
+      "is_selected_champion": true,
+      "trained_at": "2026-11-07T15:50:38.445816+00:00",
       "selection_composite_score": 0.9829
     },
     {
@@ -2875,7 +2875,7 @@
       ],
       "application_conditions": "Ideal para producción operacional multicuenca cuando se requiere máxima sensibilidad (Recall), AUC-PR y estabilidad espacial.",
       "is_selected_champion": false,
-      "trained_at": "2026-10-31T21:02:11.934529+00:00",
+      "trained_at": "2026-11-07T15:50:39.298946+00:00",
       "selection_composite_score": 0.9737
     },
     {
@@ -3451,7 +3451,7 @@
       ],
       "application_conditions": "Idóneo para alerta temprana espaciotemporal cuando se dispone de series diarias de lluvia y grillas continuas.",
       "is_selected_champion": false,
-      "trained_at": "2026-10-31T21:02:12.598871+00:00",
+      "trained_at": "2026-11-07T15:50:40.197900+00:00",
       "selection_composite_score": 0.9606
     }
   ],
@@ -3577,5 +3577,5 @@
       }
     }
   ],
-  "updated_at": "2026-10-31T21:02:12.693971+00:00"
+  "updated_at": "2026-11-07T15:50:40.360038+00:00"
 }
