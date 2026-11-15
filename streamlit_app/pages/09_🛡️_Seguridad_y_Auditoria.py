@@ -17,7 +17,11 @@ for _p in [str(_BACKEND_DIR), str(_ROOT_DIR)]:
 import streamlit as st
 import pandas as pd
 
-from streamlit_app.modules.ui_helpers import init_session_state, render_scientific_table
+from streamlit_app.modules.ui_helpers import (
+    init_session_state,
+    render_scientific_table,
+    render_sidebar_data_controls,
+)
 from streamlit_app.modules.database import (
     log_audit_event,
     get_audit_logs,
@@ -25,6 +29,7 @@ from streamlit_app.modules.database import (
 )
 
 init_session_state()
+render_sidebar_data_controls()
 log_audit_event("AUDITORIA", "Consulta de Módulo de Seguridad y Bitácora de Auditoría", username=st.session_state.username, role=st.session_state.user_role)
 
 st.title("🛡️ Módulo de Gobernanza, Seguridad (RBAC) y Bitácora de Auditoría")

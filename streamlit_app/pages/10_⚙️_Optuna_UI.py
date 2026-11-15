@@ -22,7 +22,13 @@ import pandas as pd
 import numpy as np
 
 from streamlit_app.config import APP_TITLE, APP_VERSION
-from streamlit_app.modules.ui_helpers import init_session_state, render_sidebar_header, export_figure_buttons
+from streamlit_app.modules.ui_helpers import (
+    init_session_state,
+    render_sidebar_header,
+    export_figure_buttons,
+    render_sidebar_data_controls,
+    ensure_dataset_loaded,
+)
 from streamlit_app.modules.database import log_audit_event
 from streamlit_app.modules.optuna_bridge import (
     get_available_models,
@@ -52,6 +58,7 @@ st.set_page_config(
 )
 
 init_session_state()
+ensure_dataset_loaded()
 
 # ==============================================================================
 # BARRA LATERAL: CONFIGURACIÓN DEL ESTUDIO OPTUNA
@@ -120,6 +127,8 @@ with st.sidebar:
 
     st.markdown("---")
     start_optimization_btn = st.button("🚀 Iniciar Optimización Bayesiana", type="primary", use_container_width=True)
+    st.divider()
+    render_sidebar_data_controls()
 
 
 # ==============================================================================

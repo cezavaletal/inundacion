@@ -25,6 +25,21 @@ def load_real_benchmark_dataset() -> pd.DataFrame:
     return pd.DataFrame()
 
 
+def get_loaded_dataset() -> Tuple[Optional[pd.DataFrame], Optional[Dict[str, Any]]]:
+    """
+    Retorna el dataset y metadata cargados en memoria en la sesión.
+    Si no hay ningún dataset cargado (estado limpio por defecto), retorna (None, None).
+    """
+    if "custom_dataset" in st.session_state and st.session_state.custom_dataset is not None:
+        return st.session_state.custom_dataset, st.session_state.get("custom_metadata")
+    if st.session_state.get("active_dataset") == "REAL_BENCHMARK":
+        df = load_real_benchmark_dataset()
+        meta = get_dataset_metadata(df, REAL_BENCHMARK_CSV)
+        return df, meta
+    return None, None
+
+
+
 @st.cache_data(show_spinner=False)
 def load_real_indeci_floods() -> pd.DataFrame:
     """Carga los 3,988 eventos de inundación real del INDECI / HDX."""

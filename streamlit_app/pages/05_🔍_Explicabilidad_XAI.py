@@ -27,6 +27,8 @@ from streamlit_app.modules.ui_helpers import (
     init_session_state,
     render_scientific_figure_card,
     render_scientific_table,
+    ensure_dataset_loaded,
+    render_sidebar_data_controls,
 )
 from streamlit_app.modules.database import log_audit_event
 from streamlit_app.modules.data_manager import load_real_benchmark_dataset
@@ -52,6 +54,7 @@ def normalize_department_name(name: str) -> str:
     return n
 
 init_session_state()
+render_sidebar_data_controls()
 log_audit_event(
     "EXPLICABILIDAD",
     "Acceso al Módulo de Explicabilidad Multimodal (XAI: Grad-CAM++, LSTM Attention, Máscaras y SHAP)",
@@ -67,7 +70,7 @@ st.caption(
 st.markdown("---")
 
 # Carga de datos y registro
-df_raw = load_real_benchmark_dataset()
+df_raw = ensure_dataset_loaded()
 registry = load_models_registry()
 
 if not registry:
@@ -648,4 +651,12 @@ render_scientific_table(
 )
 
 st.success("✅ **Fase 4: Módulo de Explicabilidad Multimodal (Grad-CAM++, LSTM Attention, Máscaras y SHAP) aplicado y verificado al 100%.**")
+
+st.markdown("---")
+bot_map_c1, bot_map_c2 = st.columns([2.5, 1.5])
+with bot_map_c1:
+    st.info("💡 **Explicabilidad validada:** Procede al visor cartográfico interactivo para mapear el territorio con las capas de susceptibilidad por IA, INDECI y UNOSAT.")
+with bot_map_c2:
+    if st.button("🚀 Ir al Siguiente Paso: Visor Geoespacial (06) ➡️", type="primary", use_container_width=True, key="btn_next_step_geo"):
+        st.switch_page("pages/06_🗺️_Visor_Geoespacial.py")
 

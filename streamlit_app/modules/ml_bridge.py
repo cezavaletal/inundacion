@@ -23,24 +23,28 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import roc_auc_score, recall_score, f1_score, precision_score, brier_score_loss
 
 
-@st.cache_data(show_spinner=False)
 def load_models_registry() -> Optional[Dict[str, Any]]:
     """Carga los resultados y métricas del registro de evaluación de modelos."""
-    if MODELS_REGISTRY_JSON.exists():
-        with open(MODELS_REGISTRY_JSON, "r", encoding="utf-8") as f:
-            return json.load(f)
+    # En modo limpio o tras limpiar datos, no retornar resultados previos
+    if st.session_state.get("models_cleared", True):
+        return None
+    if st.session_state.get("active_dataset") is None and st.session_state.get("custom_dataset") is None:
+        return None
+    if "models_registry" in st.session_state and st.session_state.models_registry is not None:
+        return st.session_state.models_registry
     return None
 
 
-@st.cache_resource(show_spinner=False)
 def load_models_bundle() -> Optional[Dict[str, Any]]:
     """Carga el bundle de modelos serializados y mapas de probabilidades."""
-    if MODELS_BUNDLE_JOBLIB.exists():
-        try:
-            return joblib.load(MODELS_BUNDLE_JOBLIB)
-        except Exception:
-            return None
+    if st.session_state.get("models_cleared", True):
+        return None
+    if st.session_state.get("active_dataset") is None and st.session_state.get("custom_dataset") is None:
+        return None
+    if "trained_models_bundle" in st.session_state and st.session_state.trained_models_bundle is not None:
+        return st.session_state.trained_models_bundle
     return None
+
 
 
 def run_full_training_on_real_data(
@@ -64,9 +68,14 @@ def run_full_training_on_real_data(
         n_bootstraps=50,
         force_retrain=force_retrain
     )
-    # Limpiar caché de Streamlit para reflejar los nuevos modelos y probabilidades
-    load_models_registry.clear()
-    load_models_bundle.clear()
+    # Marcar modelos como activos y disponibles en la sesión
+    st.session_state.models_cleared = False
+    st.session_state.models_registry = registry
+    if MODELS_BUNDLE_JOBLIB.exists():
+        try:
+            st.session_state.trained_models_bundle = joblib.load(MODELS_BUNDLE_JOBLIB)
+        except Exception:
+            pass
     return registry
 
 

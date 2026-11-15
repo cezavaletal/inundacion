@@ -30,6 +30,8 @@ from streamlit_app.modules.ml_bridge import predict_dataset_susceptibility
 from streamlit_app.modules.ui_helpers import (
     init_session_state,
     render_scientific_table,
+    ensure_dataset_loaded,
+    render_sidebar_data_controls,
 )
 
 init_session_state()
@@ -39,11 +41,12 @@ st.title("🗺️ Visor Geoespacial Cartográfico Interactivo")
 st.caption("Fase 6 CRISP-DM: Mapeo de susceptibilidad por IA, verdad de terreno INDECI y huella satelital UNOSAT 2023.")
 st.markdown("---")
 
-df_benchmark = load_real_benchmark_dataset()
+df_benchmark = ensure_dataset_loaded()
 df_floods = load_real_indeci_floods()
 
 # Barra lateral de filtros cartográficos dinámicos
 with st.sidebar:
+    render_sidebar_data_controls()
     st.markdown("### 🛠️ Filtros de Capas y Ámbito")
     
     # 1. Filtro de Cuenca Hidrográfica
@@ -272,3 +275,11 @@ render_scientific_table(
     ),
     key_prefix="tabla_celdas_mapa_filtradas"
 )
+
+st.markdown("---")
+bot_rep_c1, bot_rep_c2 = st.columns([2.5, 1.5])
+with bot_rep_c1:
+    st.info("💡 **Mapeo territorial completado:** Procede al generador oficial de reportes tripartitos (PDF Ejecutivo, Word Técnico a 600 DPI y Excel de celdas).")
+with bot_rep_c2:
+    if st.button("🚀 Ir al Siguiente Paso: Generador de Reportes (07) ➡️", type="primary", use_container_width=True, key="btn_next_step_reports"):
+        st.switch_page("pages/07_📑_Generador_Reportes.py")

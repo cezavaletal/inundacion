@@ -25,11 +25,14 @@ from streamlit_app.modules.ui_helpers import (
     init_session_state,
     render_scientific_figure_card,
     render_scientific_table,
+    render_sidebar_data_controls,
+    ensure_dataset_loaded,
 )
 from streamlit_app.modules.database import log_audit_event
 from streamlit_app.modules.ml_bridge import load_models_registry
 
 init_session_state()
+render_sidebar_data_controls()
 log_audit_event(
     "EVALUACION",
     "Acceso a Evaluación Científica y Validación Estadística",
@@ -44,11 +47,12 @@ st.caption(
 )
 st.markdown("---")
 
+df_benchmark = ensure_dataset_loaded()
 registry = load_models_registry()
 
 if not registry:
     st.warning(
-        "⚠️ No se ha detectado un registro de modelos evaluados en el sistema. "
+        "⚠️ No se ha detectado un registro de modelos evaluados para el dataset actual en esta sesión. "
         "Dirígete al módulo de [Entrenamiento ML](file:///d:/CYDS-MIS/streamlit_app/pages/03_🤖_Entrenamiento_ML.py) "
         "para ejecutar el protocolo de validación cruzada y generar los artefactos."
     )
@@ -512,3 +516,11 @@ with col_brier_text:
     """)
 
 st.success("✅ **Fase 3: Módulo de Evaluación Científica ejecutado al 100% conforme a las directrices de CRISP-DM y el Promptuario.**")
+
+st.markdown("---")
+bot_xai_c1, bot_xai_c2 = st.columns([2.5, 1.5])
+with bot_xai_c1:
+    st.info("💡 **Evaluación completada:** Ahora puedes inspeccionar el porqué de las predicciones del modelo mediante Inteligencia Artificial Explicable (SHAP, Grad-CAM++ y Atención LSTM).")
+with bot_xai_c2:
+    if st.button("🚀 Ir al Siguiente Paso: Explicabilidad XAI (05) ➡️", type="primary", use_container_width=True, key="btn_next_step_xai"):
+        st.switch_page("pages/05_🔍_Explicabilidad_XAI.py")

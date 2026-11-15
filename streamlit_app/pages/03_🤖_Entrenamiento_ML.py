@@ -35,16 +35,19 @@ from streamlit_app.modules.ui_helpers import (
     init_session_state,
     render_scientific_figure_card,
     render_scientific_table,
+    ensure_dataset_loaded,
+    render_sidebar_data_controls,
 )
 
 init_session_state()
+render_sidebar_data_controls()
 log_audit_event("ENTRENAMIENTO", "Acceso a Módulo de Entrenamiento, Calibración y Nested CV", username=st.session_state.username, role=st.session_state.user_role)
 
 st.title("🤖 Entrenamiento, Calibración y Validación Cruzada Anidada (Nested CV)")
 st.caption("Fase 2 de Desarrollo: Selector de modelos, Nested CV 5x3 (Optuna en inner folds), monitoreo en tiempo real y curvas de calibración.")
 st.markdown("---")
 
-df_benchmark = load_real_benchmark_dataset()
+df_active_train = ensure_dataset_loaded()
 
 # ==============================================================================
 # 1. SELECTOR Y CATÁLOGO DE MODELOS
@@ -96,27 +99,17 @@ st.markdown(
     """
 )
 
-has_custom = st.session_state.get("custom_dataset") is not None
-if has_custom:
-    custom_name = st.session_state.custom_metadata.get("file_name", "Dataset Subido") if st.session_state.get("custom_metadata") else "Dataset Subido"
-    dataset_choice = st.radio(
-        "Seleccione el Dataset Activo para Entrenamiento y Calibración:",
-        [
-            "Dataset Benchmark Oficial (2,000 unidades espaciales verificadas)",
-            f"Dataset Personalizado Cargado ({custom_name} - {len(st.session_state.custom_dataset):,} registros)"
-        ],
-        horizontal=True
-    )
-    if "Personalizado" in dataset_choice:
-        df_active_train = st.session_state.custom_dataset
-        if "flood_event_target" not in df_active_train.columns:
-            st.warning("⚠️ El dataset personalizado no incluye la columna objetivo `flood_event_target`. Se asignará una estimación previa basada en susceptibilidad histórica.")
-            df_active_train["flood_event_target"] = (df_active_train.get("historical_flood_target", np.random.binomial(1, 0.4, size=len(df_active_train))) > 0).astype(int)
-    else:
-        df_active_train = df_benchmark
-else:
-    df_active_train = df_benchmark
-    st.info("💡 Actualmente está activo el **Dataset Benchmark Oficial (2,000 celdas)**. Si deseas entrenar con tus propios datos, puedes subirlos previamente en la página **📂 02 Ingesta y EDA**.")
+meta_info = st.session_state.get("custom_metadata") or {}
+dataset_name = meta_info.get("file_name", "Dataset Territorial Cargado")
+
+st.success(
+    f"🟢 **Dataset Activo para Entrenamiento:** `{dataset_name}` — "
+    f"**{len(df_active_train):,}** celdas territoriales y **{len(df_active_train.columns)}** variables disponibles."
+)
+
+if "flood_event_target" not in df_active_train.columns:
+    st.warning("⚠️ El dataset no incluye la columna objetivo `flood_event_target`. Se asignará una estimación basada en susceptibilidad histórica.")
+    df_active_train["flood_event_target"] = (df_active_train.get("historical_flood_target", np.random.binomial(1, 0.4, size=len(df_active_train))) > 0).astype(int)
 
 cal_col1, cal_col2, cal_col3 = st.columns(3)
 
@@ -220,6 +213,7 @@ if btn_nested_cv:
             username=st.session_state.username,
             role=st.session_state.user_role
         )
+        st.rerun()
     except Exception as err:
         status_text.error(f"❌ Error durante Nested CV: {err}")
 
@@ -246,8 +240,20 @@ if btn_train_full:
             username=st.session_state.username,
             role=st.session_state.user_role
         )
+        st.rerun()
     except Exception as err:
         status_text.error(f"❌ Error en entrenamiento multimodelo: {err}")
+
+# Mensaje de estado inicial si no se ha ejecutado aún
+if not registry and st.session_state.nested_cv_results is None:
+    st.info(
+        "💡 **Estado de Modelos: Pendiente de Ejecución**\n\n"
+        "Aún no se han entrenado modelos para este dataset territorial. Para comenzar:\n"
+        "1. Revisa el algoritmo seleccionado en el panel **1. Selector y Catálogo de Modelos**.\n"
+        "2. Configura los hiperparámetros en el panel **2. Configuración de Hiperparámetros** (Ensayos Optuna, Calibración y Umbral $\\tau$).\n"
+        "3. Haz clic en **⚡ Ejecutar Entrenamiento Completo Multimodelo** para entrenar y calibrar los 6 modelos simultáneamente.\n"
+        "4. (Opcional) Haz clic en **🔬 Ejecutar Validación Cruzada Anidada (Nested CV 5x3)** para auditar la generalización espacial insesgada."
+    )
 
 # ==============================================================================
 # 4. TABLAS Y GRÁFICOS DE VALIDACIÓN CRUZADA ANIDADA (FASE 2 PROMPTUARIO)
@@ -320,6 +326,15 @@ if registry:
     models_summary = []
     for m in registry.get("models", []):
         mt = m.get("metrics_test", {})
+        comp_score = m.get("selection_composite_score")
+        if comp_score is not None and comp_score != "N/A":
+            try:
+                comp_score_str = f"{float(comp_score):.4f}"
+            except Exception:
+                comp_score_str = str(comp_score)
+        else:
+            comp_score_str = "-"
+
         models_summary.append({
             "Algoritmo": m.get("display_name"),
             "Familia": m.get("family"),
@@ -328,7 +343,7 @@ if registry:
             "Recall (Sensibilidad)": round(float(mt.get("recall", 0)), 4),
             "F1-Score": round(float(mt.get("f1_score", 0)), 4),
             "Brier Score (Calibración)": round(float(mt.get("brier_score", 0)), 4),
-            "Puntaje Compuesto": m.get("selection_composite_score", "N/A"),
+            "Puntaje Compuesto": comp_score_str,
             "Es Campeón": "⭐ SÍ" if m.get("is_selected_champion") else "No"
         })
 
@@ -354,7 +369,7 @@ if registry:
 
     if bundle and "probs_all_map" in bundle:
         probs_map = bundle["probs_all_map"]
-        y_true = df_benchmark["flood_event_target"].values if len(df_benchmark) == len(next(iter(probs_map.values()))) else None
+        y_true = df_active_train["flood_event_target"].values if len(df_active_train) == len(next(iter(probs_map.values()))) else None
 
         if y_true is not None:
             col_graph, col_sim = st.columns([1.2, 1])
@@ -442,3 +457,11 @@ if registry:
                         st.success("🌟 **Cero Falsos Negativos:** Todas las celdas de inundación histórica fueron alertadas oportunamente por el modelo.")
                     else:
                         st.warning(f"⚠️ Alerta: Con este umbral quedan **{fn} zonas vulnerables sin detección**, lo que representaría un riesgo operativo.")
+
+st.markdown("---")
+bot_eval_c1, bot_eval_c2 = st.columns([2.5, 1.5])
+with bot_eval_c1:
+    st.info("💡 **Modelos listos:** Continúa a la siguiente etapa para auditar la evaluación científica rigurosa (Curvas ROC/PR, Test de DeLong, Matrices de Confusión y Comparativa de Métricas).")
+with bot_eval_c2:
+    if st.button("🚀 Ir al Siguiente Paso: Evaluación Científica (04) ➡️", type="primary", use_container_width=True, key="btn_next_step_eval"):
+        st.switch_page("pages/04_📈_Evaluacion_Cientifica.py")

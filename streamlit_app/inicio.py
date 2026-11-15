@@ -16,10 +16,20 @@ for _p in [str(_BACKEND_DIR), str(_ROOT_DIR)]:
         sys.path.insert(0, _p)
 
 import streamlit as st
-from streamlit_app.config import APP_TITLE, APP_SUBTITLE, APP_VERSION
-from streamlit_app.modules.ui_helpers import init_session_state
+from streamlit_app.config import APP_TITLE, APP_SUBTITLE, APP_VERSION, DATA_DIR
+from streamlit_app.modules.ui_helpers import (
+    init_session_state,
+    render_sidebar_data_controls,
+    clear_all_data,
+    render_clear_data_button,
+)
 from streamlit_app.modules.database import log_audit_event, get_all_users
-from streamlit_app.modules.data_manager import load_real_benchmark_dataset, get_dataset_metadata, REAL_BENCHMARK_CSV
+from streamlit_app.modules.data_manager import (
+    load_real_benchmark_dataset,
+    get_dataset_metadata,
+    get_loaded_dataset,
+    REAL_BENCHMARK_CSV,
+)
 
 st.set_page_config(
     page_title="SIPGI-IA | Predicción de Inundaciones",
@@ -52,11 +62,8 @@ with st.sidebar:
         st.rerun()
 
     st.divider()
-    st.markdown("### 📊 Dataset Activo")
-    st.success("🟢 `REAL_PUBLIC`: Benchmark Perú")
-    st.caption("2,000 unidades espaciales calibradas con registros de INDECI y UNOSAT.")
-    
-    st.divider()
+    render_sidebar_data_controls()
+
     st.info("💡 Usa el menú superior izquierdo para navegar entre los 10 módulos de la plataforma.")
 
     st.divider()
@@ -86,20 +93,42 @@ with col_portal_btn:
     )
 st.markdown("---")
 
-# Carga de métricas iniciales del dataset real
-df_real = load_real_benchmark_dataset()
-meta = get_dataset_metadata(df_real, REAL_BENCHMARK_CSV)
+# Carga reactiva de métricas (solo si el usuario cargó un dataset)
+df_curr, meta = get_loaded_dataset()
 
-# KPIs Principales
-col1, col2, col3, col4 = st.columns(4)
-with col1:
-    st.metric("Total Unidades Espaciales", f"{meta['rows']:,}", "Balanceado 50/50")
-with col2:
-    st.metric("Variables Predictoras", f"{meta['matched_features_count']} / 21", "100% Cobertura")
-with col3:
-    st.metric("Score de Calidad", f"{meta['completeness_pct']}%", "Sin valores nulos")
-with col4:
-    st.metric("Modelos en el Ensamble", "5 IA + 1 Baseline", "2 Modelos Híbridos")
+if df_curr is not None and len(df_curr) > 0:
+    col_c1, col_c2 = st.columns([3, 1])
+    with col_c1:
+        st.success(f"🟢 **Dataset Activo:** `{meta.get('file_name', 'dataset_2000_datos.csv')}` ({len(df_curr):,} unidades espaciales)")
+    with col_c2:
+        if st.button("🗑️ Limpiar Datos", type="secondary", use_container_width=True, key="btn_inicio_clear_data"):
+            clear_all_data()
+            st.toast("🧹 Todos los datos han sido limpiados.", icon="✅")
+            st.rerun()
+
+    # KPIs Principales
+    col1, col2, col3, col4 = st.columns(4)
+    with col1:
+        st.metric("Total Unidades Espaciales", f"{meta.get('rows', len(df_curr)):,}", "Balanceado 50/50")
+    with col2:
+        st.metric("Variables Predictoras", f"{meta.get('matched_features_count', 21)} / 21", "100% Cobertura")
+    with col3:
+        st.metric("Score de Calidad", f"{meta.get('completeness_pct', 100.0)}%", "Sin valores nulos")
+    with col4:
+        st.metric("Modelos en el Ensamble", "5 IA + 1 Baseline", "2 Modelos Híbridos")
+else:
+    st.warning("⚪ **Estado de la Plataforma:** No hay ningún dataset cargado por defecto (Modo Limpio).")
+    st.info(
+        "Por configuración del sistema, ningún dato se carga por defecto al inicio. "
+        "Para iniciar el análisis territorial y la evaluación de modelos, dirígete a **02 📂 Ingesta y EDA** "
+        "para subir tu archivo de datos."
+    )
+    col_l1, col_l2 = st.columns([1.5, 2.5])
+    with col_l1:
+        render_clear_data_button(label="🗑️ Limpiar Todos los Datos")
+    with col_l2:
+        st.caption("💡 Archivo de prueba disponible en el repositorio: `data/dataset_2000_datos.csv`")
+
 
 st.markdown("### 🎯 Fases del Proyecto bajo Metodología CRISP-DM")
 

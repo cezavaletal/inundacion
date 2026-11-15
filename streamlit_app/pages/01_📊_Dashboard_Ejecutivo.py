@@ -31,9 +31,12 @@ from streamlit_app.modules.ui_helpers import (
     init_session_state,
     render_scientific_figure_card,
     render_scientific_table,
+    ensure_dataset_loaded,
+    render_sidebar_data_controls,
 )
 
 init_session_state()
+render_sidebar_data_controls()
 log_audit_event("DASHBOARD", "Consulta del Dashboard Ejecutivo", username=st.session_state.username, role=st.session_state.user_role)
 
 col_d_title, col_d_portal = st.columns([3, 1])
@@ -51,7 +54,7 @@ with col_d_portal:
     )
 st.markdown("---")
 
-df_benchmark = load_real_benchmark_dataset()
+df_benchmark = ensure_dataset_loaded()
 df_floods = load_real_indeci_floods()
 df_exposure = load_real_exposure_data()
 

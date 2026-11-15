@@ -22,6 +22,8 @@ from streamlit_app.modules.ui_helpers import (
     init_session_state,
     render_scientific_table,
     render_kpi_card,
+    ensure_dataset_loaded,
+    render_sidebar_data_controls,
 )
 from streamlit_app.modules.database import log_audit_event
 from streamlit_app.modules.data_manager import load_real_benchmark_dataset
@@ -29,6 +31,7 @@ from streamlit_app.modules.report_bridge import generate_platform_reports
 from streamlit_app.modules.ml_bridge import load_models_registry
 
 init_session_state()
+render_sidebar_data_controls()
 log_audit_event(
     "REPORTES",
     "Acceso al Módulo de Reportes Tripartitos y Exportación 600 DPI",
@@ -44,7 +47,7 @@ st.caption(
 )
 st.markdown("---")
 
-df_benchmark = load_real_benchmark_dataset()
+df_benchmark = ensure_dataset_loaded()
 registry = load_models_registry()
 
 cuencas = ["TODAS"] + sorted(df_benchmark["basin_name"].dropna().unique().tolist())
@@ -496,3 +499,11 @@ if pack:
             "Las cifras de población reportadas han sido modeladas mediante técnicas de desagregación dasimétrica satelital "
             "y datos censales agregados (INEI). Tienen carácter referencial para estimación rápida de necesidades humanitarias."
         )
+
+st.markdown("---")
+bot_rep_c1, bot_rep_c2 = st.columns([2.5, 1.5])
+with bot_rep_c1:
+    st.info("💡 **Reportes listos:** Puedes probar escenarios 'What-If' en el simulador de Inferencia Individual o consultar los KPIs en el Dashboard Ejecutivo.")
+with bot_rep_c2:
+    if st.button("🚀 Ir a Inferencia Individual (08) ➡️", type="primary", use_container_width=True, key="btn_next_step_inf"):
+        st.switch_page("pages/08_🔮_Inferencia_Individual.py")

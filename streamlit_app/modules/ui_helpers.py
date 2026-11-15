@@ -23,9 +23,119 @@ def init_session_state():
         st.session_state.user_role = "Administrador"
         st.session_state.user_id = 1
     if "active_dataset" not in st.session_state:
-        st.session_state.active_dataset = "REAL_BENCHMARK"
+        st.session_state.active_dataset = None  # No hay nada cargado por defecto (modo limpio)
+    if "custom_dataset" not in st.session_state:
+        st.session_state.custom_dataset = None  # Sin dataset en memoria por defecto
+    if "custom_metadata" not in st.session_state:
+        st.session_state.custom_metadata = None
+    if "models_cleared" not in st.session_state:
+        st.session_state.models_cleared = True
+    if "models_registry" not in st.session_state:
+        st.session_state.models_registry = None
+    if "nested_cv_results" not in st.session_state:
+        st.session_state.nested_cv_results = None
     if "selected_basin" not in st.session_state:
         st.session_state.selected_basin = "TODAS"
+
+
+def clear_all_data():
+    """
+    Limpia todos los datos en memoria: datasets cargados, metadata, modelos temporales,
+    resultados de inferencia y vacía todas las cachés de Streamlit.
+    """
+    st.session_state.active_dataset = None
+    st.session_state.custom_dataset = None
+    st.session_state.custom_metadata = None
+    st.session_state.optuna_last_study = None
+    st.session_state.optuna_last_summary = None
+    st.session_state.trained_models_bundle = None
+    st.session_state.last_prediction_results = None
+    st.session_state.models_registry = None
+    st.session_state.models_cleared = True
+    st.session_state.nested_cv_results = None
+    st.session_state.selected_basin = "TODAS"
+    st.session_state.uploader_key_version = st.session_state.get("uploader_key_version", 0) + 1
+    st.session_state.last_uploaded_filename = None
+    st.cache_data.clear()
+    st.cache_resource.clear()
+    try:
+        from streamlit_app.modules.database import log_audit_event
+        log_audit_event(
+            "DATOS",
+            "Limpieza total de datos ejecutada por el usuario (Estado limpio)",
+            username=st.session_state.get("username", "admin"),
+            role=st.session_state.get("user_role", "Administrador"),
+        )
+    except Exception:
+        pass
+
+
+def render_clear_data_button(container=None, label: str = "🗑️ Limpiar Todos los Datos"):
+    """Renderiza el botón para limpiar todos los datos."""
+    target = container if container is not None else st
+    if target.button(
+        label,
+        type="secondary",
+        use_container_width=True,
+        help="Elimina cualquier dataset en memoria, limpia la caché y restaura el estado limpio por defecto.",
+        key=f"btn_clear_data_{target.__class__.__name__}_{id(target)}",
+    ):
+        clear_all_data()
+        st.toast("🧹 Todos los datos han sido limpiados correctamente.", icon="✅")
+        st.rerun()
+
+
+def render_sidebar_data_controls():
+    """
+    Renderiza en la barra lateral el bloque de control del dataset:
+    - Indicador de estado (Sin datos vs Dataset cargado)
+    - Botón para limpiar todos los datos
+    """
+    has_data = (
+        st.session_state.get("active_dataset") is not None
+        or st.session_state.get("custom_dataset") is not None
+    )
+
+    st.sidebar.markdown("### 📊 Estado de Datos")
+    if has_data:
+        df_curr = st.session_state.get("custom_dataset")
+        n_rows = len(df_curr) if df_curr is not None else 2000
+        name = "Dataset Activo"
+        if st.session_state.get("custom_metadata"):
+            name = st.session_state.custom_metadata.get("file_name", "dataset.csv")
+        st.sidebar.success(f"🟢 **Cargado:** `{name}` ({n_rows:,} filas)")
+        if st.sidebar.button("🗑️ Limpiar Todos los Datos", type="secondary", use_container_width=True, key="btn_side_clear_data", help="Elimina los datos de memoria y resetea el estado."):
+            clear_all_data()
+            st.toast("🧹 Todos los datos han sido limpiados.", icon="✅")
+            st.rerun()
+    else:
+        st.sidebar.info("⚪ **Sin datos cargados** (modo limpio)")
+        if st.sidebar.button("🗑️ Limpiar Todos los Datos", type="secondary", use_container_width=True, key="btn_side_clear_data_idle", help="Asegura el estado limpio por defecto."):
+            clear_all_data()
+            st.toast("🧹 Estado limpio confirmado.", icon="✅")
+            st.rerun()
+    st.sidebar.divider()
+
+
+def ensure_dataset_loaded() -> pd.DataFrame:
+    """
+    Garantiza que haya un dataset cargado antes de procesar la página.
+    Si no hay datos (estado por defecto), muestra una advertencia informativa
+    y detiene con st.stop().
+    """
+    from streamlit_app.modules.data_manager import get_loaded_dataset
+
+    df, meta = get_loaded_dataset()
+    if df is None or len(df) == 0:
+        st.warning("⚠️ **No hay ningún dataset cargado actualmente** (modo limpio por defecto).")
+        st.info(
+            "Para comenzar a utilizar este módulo, por favor dirígete a **02 📂 Ingesta y EDA** "
+            "y sube un archivo de dataset territorial."
+        )
+        st.stop()
+    return df
+
+
 
 
 def render_scientific_figure_card(
@@ -127,10 +237,11 @@ def render_sidebar_header(
     title: str = "🌊 SIPGI-IA",
     subtitle: Optional[str] = None,
     show_user_info: bool = False,
+    show_data_controls: bool = True,
 ):
     """
-    Renderiza el encabezado estándar en la barra lateral con título, subtítulo
-    y opcionalmente la información del usuario autenticado y perfil RBAC.
+    Renderiza el encabezado estándar en la barra lateral con título, subtítulo,
+    información del usuario autenticado y controles de datos (estado + botón limpiar todo).
     """
     st.sidebar.title(title)
     if subtitle:
@@ -141,6 +252,9 @@ def render_sidebar_header(
         st.sidebar.write(f"**Usuario:** `{st.session_state.username}`")
         st.sidebar.write(f"**Rol:** `{st.session_state.user_role}`")
         st.sidebar.divider()
+    if show_data_controls:
+        render_sidebar_data_controls()
+
 
 
 def export_figure_buttons(

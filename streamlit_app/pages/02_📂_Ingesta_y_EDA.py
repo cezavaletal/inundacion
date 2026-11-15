@@ -27,16 +27,20 @@ except ImportError:
     variance_inflation_factor = None
 import streamlit as st
 
-from streamlit_app.config import FEATURE_COLUMNS, REAL_BENCHMARK_CSV
+from streamlit_app.config import FEATURE_COLUMNS, REAL_BENCHMARK_CSV, DATA_DIR
 from streamlit_app.modules.data_manager import (
     get_dataset_metadata,
     load_real_benchmark_dataset,
+    get_loaded_dataset,
 )
 from streamlit_app.modules.database import log_audit_event
 from streamlit_app.modules.ui_helpers import (
     init_session_state,
     render_scientific_figure_card,
     render_scientific_table,
+    clear_all_data,
+    render_clear_data_button,
+    render_sidebar_data_controls,
 )
 from app.adapters.file_ingestor import validate_and_ingest_dataset_bytes, DataSourceAdapterError
 
@@ -48,111 +52,204 @@ st.caption("Fase 1 de Desarrollo: Carga de imágenes satelitales, editor de meta
 st.markdown("---")
 
 # ==============================================================================
-# 1. SELECTOR O CARGA DE DATASET (UPLOAD)
+# 1. CARGA DE DATASET (UPLOAD)
 # ==============================================================================
-st.subheader("📥 1. Fuente y Modalidad de Ingesta de Datos")
+col_title_1, col_clear_btn = st.columns([3, 1])
+with col_title_1:
+    st.subheader("📥 1. Ingesta y Validación de Datos (Subida de Archivos)")
+with col_clear_btn:
+    if st.button("🗑️ Limpiar Todos los Datos", type="secondary", use_container_width=True, key="btn_ingesta_clear_data"):
+        clear_all_data()
+        st.toast("🧹 Todos los datos han sido limpiados correctamente.", icon="✅")
+        st.rerun()
 
-ingest_mode = st.radio(
-    "Selecciona la fuente de datos a procesar en la plataforma:",
-    [
-        "🟢 Utilizar Dataset Benchmark Oficial Calibrado (2,000 celdas reales - INDECI / UNOSAT / SENAMHI)",
-        "📤 Cargar Nuevo Archivo de Dataset Propio (CSV, GeoJSON o Shapefile .zip)"
-    ],
-    index=0
+has_data = (
+    st.session_state.get("custom_dataset") is not None
+    or st.session_state.get("active_dataset") is not None
 )
+
+if has_data:
+    df_curr = st.session_state.get("custom_dataset")
+    n_rows = len(df_curr) if df_curr is not None else 2000
+    meta_name = st.session_state.get("custom_metadata", {}).get("file_name", "dataset.csv") if st.session_state.get("custom_metadata") else "dataset.csv"
+    st.success(f"🟢 **Dataset activo en memoria:** `{meta_name}` ({n_rows:,} registros).")
+else:
+    st.info("⚪ **Estado actual:** No hay ningún dataset cargado por defecto (Modo Limpio).")
+
+st.markdown("##### 📤 Subir Archivo Territorial (CSV, GeoJSON o Shapefile .zip)")
+st.caption(
+    "Selecciona tu archivo de datos para ingesta y validación técnica. "
+    "Puedes subir el archivo generado en `data/dataset_2000_datos.csv` "
+    "o cualquier dataset territorial con coordenadas y variables predictoras."
+)
+
+col_up1, col_up2 = st.columns([2, 1])
+with col_up1:
+    uploader_key = f"uploader_{st.session_state.get('uploader_key_version', 0)}"
+    uploaded_file = st.file_uploader(
+        "Seleccionar archivo para ingesta y validación técnica:",
+        type=["csv", "geojson", "json", "zip"],
+        help="Soporta CSV con coordenadas lat/lon, GeoJSON con FeatureCollection o ZIP con Shapefile (.shp + .dbf).",
+        key=uploader_key,
+    )
+with col_up2:
+    source_inst = st.text_input("Institución de Origen:", value="Gobierno Regional / SENAMHI / ANA", key="ingest_source_inst")
+    license_name = st.selectbox("Tipo de Licencia:", ["Datos Abiertos Gubernamentales", "CC-BY 4.0", "Uso Institucional Restringido"], key="ingest_license_name")
 
 df: pd.DataFrame
 meta: dict
 
-if "custom_dataset" not in st.session_state:
-    st.session_state.custom_dataset = None
-    st.session_state.custom_metadata = None
-
-if "Cargar Nuevo" in ingest_mode:
-    st.info("💡 Puedes subir un dataset tabular o geoespacial en formato **CSV**, **GeoJSON** o **Shapefile (.zip)**.")
-    col_up1, col_up2 = st.columns([2, 1])
-    with col_up1:
-        uploaded_file = st.file_uploader(
-            "Seleccionar archivo para ingesta y validación técnica:",
-            type=["csv", "geojson", "json", "zip"],
-            help="Soporta CSV con coordenadas lat/lon, GeoJSON con FeatureCollection o ZIP con Shapefile (.shp + .dbf)."
+if uploaded_file is not None and (
+    st.session_state.get("last_uploaded_filename") != uploaded_file.name
+    or st.session_state.get("custom_dataset") is None
+):
+    file_bytes = uploaded_file.read()
+    try:
+        ingest_result = validate_and_ingest_dataset_bytes(
+            filename=uploaded_file.name,
+            content=file_bytes,
+            source_institution=source_inst,
+            license_name=license_name,
+            data_origin="REAL_PUBLIC"
         )
-    with col_up2:
-        source_inst = st.text_input("Institución de Origen:", value="Gobierno Regional / SENAMHI / ANA")
-        license_name = st.selectbox("Tipo de Licencia:", ["Datos Abiertos Gubernamentales", "CC-BY 4.0", "Uso Institucional Restringido"])
+        v_rep = ingest_result["validation_report"]
+        st.success(f"✅ ¡Archivo `{uploaded_file.name}` validado e incorporado exitosamente al catálogo!")
 
-    if uploaded_file is not None:
-        file_bytes = uploaded_file.read()
-        try:
-            ingest_result = validate_and_ingest_dataset_bytes(
-                filename=uploaded_file.name,
-                content=file_bytes,
-                source_institution=source_inst,
-                license_name=license_name,
-                data_origin="REAL_PUBLIC"
-            )
-            v_rep = ingest_result["validation_report"]
-            st.success(f"✅ ¡Archivo `{uploaded_file.name}` validado e incorporado exitosamente al catálogo!")
+        if ingest_result["format"] == "CSV":
+            df_loaded = pd.read_csv(io.BytesIO(file_bytes))
+        elif ingest_result["format"] == "GEOJSON":
+            import json
+            geo_obj = json.loads(file_bytes.decode("utf-8"))
+            features = geo_obj.get("features", [])
+            rows = []
+            for feat in features:
+                props = dict(feat.get("properties") or {})
+                geom = feat.get("geometry") or {}
+                if geom.get("type") == "Point" and len(geom.get("coordinates", [])) >= 2:
+                    props.setdefault("center_lon", geom["coordinates"][0])
+                    props.setdefault("center_lat", geom["coordinates"][1])
+                rows.append(props)
+            df_loaded = pd.DataFrame(rows)
+        else:
+            df_loaded = load_real_benchmark_dataset()
 
-            if ingest_result["format"] == "CSV":
-                df_loaded = pd.read_csv(io.BytesIO(file_bytes))
-            elif ingest_result["format"] == "GEOJSON":
-                import json
-                geo_obj = json.loads(file_bytes.decode("utf-8"))
-                features = geo_obj.get("features", [])
-                rows = []
-                for feat in features:
-                    props = dict(feat.get("properties") or {})
-                    geom = feat.get("geometry") or {}
-                    if geom.get("type") == "Point" and len(geom.get("coordinates", [])) >= 2:
-                        props.setdefault("center_lon", geom["coordinates"][0])
-                        props.setdefault("center_lat", geom["coordinates"][1])
-                    rows.append(props)
-                df_loaded = pd.DataFrame(rows)
-            else:
-                df_loaded = load_real_benchmark_dataset()
+        st.session_state.active_dataset = "CUSTOM"
+        st.session_state.custom_dataset = df_loaded
+        st.session_state.models_cleared = True
+        st.session_state.models_registry = None
+        st.session_state.trained_models_bundle = None
+        st.session_state.nested_cv_results = None
+        st.session_state.last_uploaded_filename = uploaded_file.name
+        st.session_state.custom_metadata = {
+            "file_name": uploaded_file.name,
+            "title": f"Dataset Territorial: {uploaded_file.name}",
+            "institution": source_inst,
+            "license": license_name,
+            "responsible_analyst": st.session_state.username or "Especialista SIG",
+            "technical_notes": "Ingesta técnica certificada vía validación de esquema y coordenadas territoriales.",
+            "sha256": ingest_result["sha256_hash"],
+            "rows": v_rep["row_count"],
+            "columns_count": len(v_rep["columns_detected"]),
+            "matched_features_count": len(v_rep["matched_predictor_variables"]),
+            "completeness_pct": v_rep["quality_score"],
+            "bounds": v_rep["spatial_bounds"] or {"min_lat": -18.0, "max_lat": -2.0, "min_lon": -81.0, "max_lon": -69.0},
+            "data_origin": "REAL_PUBLIC",
+            "warnings": v_rep.get("warnings", [])
+        }
+        log_audit_event("INGESTA", f"Carga y validación técnica exitosa de: {uploaded_file.name}", username=st.session_state.username, role=st.session_state.user_role)
+        st.rerun()
+    except DataSourceAdapterError as err:
+        st.error(f"❌ Error de validación en el archivo subido: {err}")
 
-            st.session_state.custom_dataset = df_loaded
-            st.session_state.custom_metadata = {
-                "file_name": uploaded_file.name,
-                "title": f"Dataset Territorial: {uploaded_file.name}",
-                "institution": source_inst,
-                "license": license_name,
-                "responsible_analyst": st.session_state.username or "Especialista SIG",
-                "technical_notes": "Ingesta técnica certificada vía validación de esquema y coordenadas territoriales.",
-                "sha256": ingest_result["sha256_hash"],
-                "rows": v_rep["row_count"],
-                "columns_count": len(v_rep["columns_detected"]),
-                "matched_features_count": len(v_rep["matched_predictor_variables"]),
-                "completeness_pct": v_rep["quality_score"],
-                "bounds": v_rep["spatial_bounds"] or {"min_lat": -18.0, "max_lat": -2.0, "min_lon": -81.0, "max_lon": -69.0},
-                "data_origin": "REAL_PUBLIC",
-                "warnings": v_rep.get("warnings", [])
-            }
-            log_audit_event("INGESTA", f"Carga y validación técnica exitosa de: {uploaded_file.name}", username=st.session_state.username, role=st.session_state.user_role)
-        except DataSourceAdapterError as err:
-            st.error(f"❌ Error de validación en el archivo subido: {err}")
-
-    if st.session_state.custom_dataset is not None:
-        df = st.session_state.custom_dataset
-        meta = st.session_state.custom_metadata
-    else:
-        st.warning("Aún no has subido un archivo. Mostrando temporalmente el Dataset Benchmark Oficial.")
-        df = load_real_benchmark_dataset()
-        meta = get_dataset_metadata(df, REAL_BENCHMARK_CSV)
-        meta.setdefault("title", "Dataset Benchmark Oficial Cuencas Norte Perú")
-        meta.setdefault("institution", "INDECI / UNOSAT / SENAMHI")
-        meta.setdefault("license", "CC-BY 4.0 Open Data")
-        meta.setdefault("responsible_analyst", "Equipo SIPGI-IA")
-        meta.setdefault("technical_notes", "2,000 unidades espaciales balanceadas Caso-Control 1:1.")
+if st.session_state.get("custom_dataset") is not None:
+    df = st.session_state.custom_dataset
+    meta = st.session_state.custom_metadata or {}
 else:
-    df = load_real_benchmark_dataset()
-    meta = get_dataset_metadata(df, REAL_BENCHMARK_CSV)
-    meta.setdefault("title", "Dataset Benchmark Oficial Cuencas Norte Perú")
-    meta.setdefault("institution", "INDECI / UNOSAT / SENAMHI")
-    meta.setdefault("license", "CC-BY 4.0 Open Data")
-    meta.setdefault("responsible_analyst", "Equipo SIPGI-IA")
-    meta.setdefault("technical_notes", "2,000 unidades espaciales balanceadas Caso-Control 1:1.")
+    st.info("ℹ️ Para iniciar el análisis, por favor sube un archivo en el cargador superior (por ejemplo: `data/dataset_2000_datos.csv`).")
+    st.stop()
+
+
+st.markdown("---")
+
+# ==============================================================================
+# NAVEGACIÓN RÁPIDA: SIGUIENTE PASO Y VISTA PREVIA INMEDIATA DEL ARCHIVO SUBIDO
+# ==============================================================================
+cta_banner_col1, cta_banner_col2 = st.columns([2.5, 1.5])
+with cta_banner_col1:
+    st.success(
+        f"✅ **Dataset Activo:** `{meta.get('file_name', 'archivo_cargado.csv')}` — "
+        f"**{len(df):,}** filas y **{len(df.columns)}** columnas cargadas y validadas."
+    )
+with cta_banner_col2:
+    if st.button("🚀 Ir al Siguiente Paso: Entrenamiento ML (03) ➡️", type="primary", use_container_width=True, key="btn_next_step_top"):
+        st.switch_page("pages/03_🤖_Entrenamiento_ML.py")
+
+st.subheader("👁️ Vista Previa Inmediata de los Datos Subidos")
+st.caption("Inspecciona directamente las primeras filas, los tipos de columnas y la completitud del archivo recién subido.")
+
+pv_m1, pv_m2, pv_m3, pv_m4 = st.columns(4)
+with pv_m1:
+    st.metric("Total Registros", f"{len(df):,}")
+with pv_m2:
+    st.metric("Total Columnas", f"{len(df.columns)}")
+with pv_m3:
+    has_target = "flood_event_target" in df.columns
+    if has_target:
+        n_pos = int((df["flood_event_target"] == 1).sum())
+        n_neg = int((df["flood_event_target"] == 0).sum())
+        st.metric("Target Inundación", "✅ Detectada", f"Inundados: {n_pos} | No: {n_neg}")
+    else:
+        st.metric("Target Inundación", "⚠️ No detectada", "flood_event_target")
+with pv_m4:
+    has_coords = any(c in df.columns for c in ["center_lat", "lat", "latitude"]) and any(c in df.columns for c in ["center_lon", "lon", "longitude"])
+    st.metric("Coordenadas Espaciales", "✅ WGS 84" if has_coords else "⚠️ Sin Coordenadas", "Latitud / Longitud")
+
+# Controles de visualización de muestra
+pv_c1, pv_c2, pv_c3 = st.columns([1.5, 2, 2.5])
+with pv_c1:
+    pv_rows_limit = st.selectbox("Cantidad de filas a previsualizar:", [10, 25, 50, 100], index=0, key="pv_rows_limit")
+with pv_c2:
+    pv_sample_mode = st.radio("Modo de muestra:", ["Primeras filas (Head)", "Últimas filas (Tail)", "Muestra aleatoria"], horizontal=True, key="pv_sample_mode")
+with pv_c3:
+    pv_search_text = st.text_input("Filtrar columnas visibles (nombre):", placeholder="ej. twi, slope, flood, elevation...", key="pv_search_col_input")
+
+# Filtrado dinámico de columnas visibles
+pv_visible_cols = df.columns.tolist()
+if pv_search_text.strip():
+    matched_cols = [c for c in pv_visible_cols if pv_search_text.strip().lower() in c.lower()]
+    if matched_cols:
+        pv_visible_cols = matched_cols
+
+if pv_sample_mode == "Primeras filas (Head)":
+    pv_dataframe = df[pv_visible_cols].head(pv_rows_limit)
+elif pv_sample_mode == "Últimas filas (Tail)":
+    pv_dataframe = df[pv_visible_cols].tail(pv_rows_limit)
+else:
+    pv_dataframe = df[pv_visible_cols].sample(min(pv_rows_limit, len(df)), random_state=42)
+
+st.dataframe(pv_dataframe, use_container_width=True, height=280)
+st.caption(f"Mostrando {len(pv_dataframe)} de {len(df):,} filas | {len(pv_visible_cols)} de {len(df.columns)} columnas.")
+
+with st.expander("🔍 Explorar Catálogo de Variables, Tipos de Datos y Valores Nulos", expanded=False):
+    col_summary_records = []
+    for c in df.columns:
+        col_summary_records.append({
+            "Columna": c,
+            "Tipo": str(df[c].dtype),
+            "No Nulos": int(df[c].count()),
+            "Nulos": int(df[c].isnull().sum()),
+            "% Completitud": f"{(df[c].count() / len(df) * 100):.1f}%",
+            "Únicos": int(df[c].nunique()),
+            "Primer Valor": str(df[c].dropna().iloc[0]) if not df[c].dropna().empty else "N/A"
+        })
+    st.dataframe(pd.DataFrame(col_summary_records), use_container_width=True, height=220)
+
+with st.expander("📊 Estadísticas Descriptivas Numéricas Rápidas (describe)", expanded=False):
+    num_df = df.select_dtypes(include=[np.number])
+    if not num_df.empty:
+        st.dataframe(num_df.describe().T.round(3), use_container_width=True, height=220)
+    else:
+        st.info("No hay columnas numéricas continuas en el dataset.")
 
 st.markdown("---")
 
@@ -180,22 +277,24 @@ with st.expander("🛠️ Abrir Panel de Edición de Metadatos del Dataset Activ
     st.caption("Permite a los analistas actualizar la ficha institucional y notas técnicas de custodia.")
     m_col1, m_col2 = st.columns(2)
     with m_col1:
-        edit_title = st.text_input("Título del Dataset:", value=meta.get("title", "Dataset de Inundaciones"))
-        edit_inst = st.text_input("Institución de Origen:", value=meta.get("institution", "INDECI / SENAMHI / UNOSAT"))
+        edit_title = st.text_input("Título del Dataset:", value=meta.get("title", "Dataset de Inundaciones"), key="edit_meta_title")
+        edit_inst = st.text_input("Institución de Origen:", value=meta.get("institution", "INDECI / SENAMHI / UNOSAT"), key="edit_meta_inst")
         edit_license = st.selectbox(
             "Licencia del Conjunto de Datos:",
             ["CC-BY 4.0 Open Data", "Datos Abiertos Gubernamentales Perú", "Uso Institucional Restringido"],
-            index=0
+            index=0,
+            key="edit_meta_license"
         )
     with m_col2:
-        edit_analyst = st.text_input("Especialista Responsable:", value=meta.get("responsible_analyst", st.session_state.username or "Analista SIG"))
+        edit_analyst = st.text_input("Especialista Responsable:", value=meta.get("responsible_analyst", st.session_state.username or "Analista SIG"), key="edit_meta_analyst")
         edit_notes = st.text_area(
             "Notas Técnicas y Observaciones de Campo:",
             value=meta.get("technical_notes", "Validación topográfica e hidrológica certificada."),
-            height=100
+            height=100,
+            key="edit_meta_notes"
         )
 
-    if st.button("💾 Guardar y Aplicar Cambios de Metadata", type="secondary"):
+    if st.button("💾 Guardar y Aplicar Cambios de Metadata", type="secondary", key="btn_save_metadata_edits"):
         meta["title"] = edit_title
         meta["institution"] = edit_inst
         meta["license"] = edit_license
@@ -219,15 +318,17 @@ with v_col1:
     filter_dept = st.multiselect(
         "Filtrar por Departamento:",
         options=sorted(df["department"].dropna().unique().tolist()) if "department" in df.columns else [],
-        default=[]
+        default=[],
+        key="sec4_filter_dept"
     )
 with v_col2:
     filter_target = st.selectbox(
         "Filtrar por Condición de Terreno:",
-        ["Todos los registros", "Solo Inundados (Y = 1)", "Solo No Inundados (Y = 0)"]
+        ["Todos los registros", "Solo Inundados (Y = 1)", "Solo No Inundados (Y = 0)"],
+        key="sec4_filter_target"
     )
 with v_col3:
-    n_rows_preview = st.selectbox("Registros a mostrar:", [15, 30, 50, 100], index=0)
+    n_rows_preview = st.selectbox("Registros a mostrar:", [15, 30, 50, 100], index=0, key="sec4_n_rows_preview")
 
 df_filtered_view = df.copy()
 if filter_dept and "department" in df_filtered_view.columns:
@@ -526,3 +627,15 @@ if "flood_event_target" in df.columns and "twi" in df.columns and "slope_deg" in
         ),
         key_prefix="distribucion_boxplots_fisicos"
     )
+
+st.markdown("---")
+
+# ==============================================================================
+# NAVEGACIÓN AL FINAL DE LA PÁGINA
+# ==============================================================================
+bot_col1, bot_col2 = st.columns([2.5, 1.5])
+with bot_col1:
+    st.info("💡 **Análisis exploratorio completado:** Los datos y variables territoriales han sido validados. Procede al módulo de Entrenamiento ML para calibrar los algoritmos y ejecutar la validación cruzada anidada.")
+with bot_col2:
+    if st.button("🚀 Continuar al Siguiente Paso: Entrenamiento ML (03) ➡️", type="primary", use_container_width=True, key="btn_next_step_bottom"):
+        st.switch_page("pages/03_🤖_Entrenamiento_ML.py")

@@ -596,7 +596,7 @@
       ],
       "application_conditions": "Útil como línea base preliminar en cuencas sin registros históricos hidrometeorológicos.",
       "is_selected_champion": false,
-      "trained_at": "2026-11-07T22:23:22.414206+00:00"
+      "trained_at": "2026-11-15T02:16:08.992414+00:00"
     },
     {
       "model_key": "RANDOM_FOREST",
@@ -606,15 +606,13 @@
       "version": "v1.0.0",
       "data_origin": "REAL_PUBLIC",
       "hyperparameters": {
-        "n_estimators": 140,
-        "max_depth": 14,
-        "min_samples_split": 11,
-        "min_samples_leaf": 5,
+        "n_estimators": 160,
+        "max_depth": 12,
+        "min_samples_split": 12,
+        "min_samples_leaf": 6,
         "max_features": "sqrt",
         "class_weight": "balanced_subsample",
-        "best_spatial_cv_pr_auc": 1.0,
-        "optuna_optimized_at": "2026-11-07T22:47:05.035024+00:00",
-        "optuna_best_pr_auc": 1.0
+        "best_spatial_cv_pr_auc": 1.0
       },
       "metrics_test": {
         "threshold": 0.5,
@@ -1224,7 +1222,7 @@
       ],
       "application_conditions": "Adecuado para cartografía de susceptibilidad regional con variables tabulares heterogéneas.",
       "is_selected_champion": true,
-      "trained_at": "2026-11-07T22:47:05.035024+00:00",
+      "trained_at": "2026-11-15T02:16:09.439587+00:00",
       "selection_composite_score": 1.0
     },
     {
@@ -1805,7 +1803,7 @@
       ],
       "application_conditions": "Recomendado para predicción de alta precisión en datos tabulares geoespaciales.",
       "is_selected_champion": false,
-      "trained_at": "2026-11-07T22:23:23.203660+00:00",
+      "trained_at": "2026-11-15T02:16:09.868264+00:00",
       "selection_composite_score": 0.9997
     },
     {
@@ -2266,7 +2264,7 @@
       ],
       "application_conditions": "Óptimo cuando se escala la grilla nacional a millones de celdas.",
       "is_selected_champion": false,
-      "trained_at": "2026-11-07T22:23:23.583383+00:00",
+      "trained_at": "2026-11-15T02:16:10.286561+00:00",
       "selection_composite_score": 1.0
     },
     {
@@ -2818,7 +2816,7 @@
       ],
       "application_conditions": "Ideal para producción operacional multicuenca cuando se requiere máxima sensibilidad (Recall), AUC-PR y estabilidad espacial.",
       "is_selected_champion": false,
-      "trained_at": "2026-11-07T22:23:23.983564+00:00",
+      "trained_at": "2026-11-15T02:16:10.723260+00:00",
       "selection_composite_score": 1.0
     },
     {
@@ -3457,7 +3455,7 @@
       ],
       "application_conditions": "Idóneo para alerta temprana espaciotemporal cuando se dispone de series diarias de lluvia y grillas continuas.",
       "is_selected_champion": false,
-      "trained_at": "2026-11-07T22:23:24.407309+00:00",
+      "trained_at": "2026-11-15T02:16:11.162792+00:00",
       "selection_composite_score": 1.0
     }
   ],
@@ -3583,5 +3581,5 @@
       }
     }
   ],
-  "updated_at": "2026-11-07T22:47:05.035024+00:00"
+  "updated_at": "2026-11-15T02:16:11.323243+00:00"
 }

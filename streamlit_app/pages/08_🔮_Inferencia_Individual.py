@@ -24,6 +24,8 @@ from streamlit_app.modules.ui_helpers import (
     init_session_state,
     render_kpi_card,
     render_scientific_table,
+    ensure_dataset_loaded,
+    render_sidebar_data_controls,
 )
 from streamlit_app.modules.database import log_audit_event
 from streamlit_app.modules.data_manager import load_real_benchmark_dataset
@@ -35,6 +37,7 @@ from app.services.inference_service import (
 from app.config import FEATURE_COLUMNS, PREDICTOR_VARIABLES
 
 init_session_state()
+render_sidebar_data_controls()
 log_audit_event(
     "INFERENCIA_INDIVIDUAL",
     "Acceso al Módulo de Inferencia Individual y Severidad en Tiempo Real",
@@ -50,7 +53,7 @@ st.caption(
 )
 st.markdown("---")
 
-df_benchmark = load_real_benchmark_dataset()
+df_benchmark = ensure_dataset_loaded()
 registry = load_models_registry()
 
 champion_key = registry.get("champion_model_key", "RANDOM_FOREST") if registry else "RANDOM_FOREST"
