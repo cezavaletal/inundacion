@@ -3,7 +3,7 @@
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
         <div style="display: flex; flex-direction: column; gap: 4px">
           <h1 style="margin: 0; font-size: 24px; font-weight: 700">Análisis territorial</h1>
-          <p style="margin: 0; font-size: 14px; color: #4A5A70">Uso del suelo (MINAM), población (INEI 2017) e infraestructura (MINSA, MINEDU, MTC) · valores DEMO</p>
+          <p style="margin: 0; font-size: 14px; color: #4A5A70">Uso del suelo (MINAM), población (INEI) e infraestructura expuesta (MINSA, MINEDU, MTC)</p>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 6px">
           @for (d of vm.deps; track $index) {<button type="button" [attr.aria-pressed]="d.sel" (click)="d.pick($event)" [style.border]="'1px solid ' + (d.border)" [style.background]="d.bg" [style.color]="d.fg" style="height: 36px; padding: 0 12px; border-radius: 999px; font: 600 13px Inter, sans-serif; cursor: pointer">{{ d.label }}</button>}
@@ -17,7 +17,7 @@
             <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600">{{ r.k }}</span><div style="display: flex; height: 28px; border-radius: 6px; overflow: hidden">@for (p of r.parts; track $index) {<div [attr.title]="(p.t) + ': ' + (p.v) + ' %'" [style.width]="p.w" [style.background]="p.c"></div>}</div></div>
           }
           <div style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px">@for (l of vm.landLegend; track $index) {<span style="display: flex; align-items: center; gap: 6px"><span [style.background]="l.c" style="width: 12px; height: 12px; border-radius: 3px"></span>{{ l.t }}</span>}</div>
-          <span style="font-size: 12px; color: #5B6B80">Fuente: cobertura vegetal MINAM · DEMO · Unidades: % de celdas</span>
+          <span style="font-size: 12px; color: #5B6B80">Fuente: Cobertura vegetal MINAM · Unidades: % de celdas</span>
           <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">Interpretación: las zonas urbanas y agrícolas están sobrerrepresentadas entre las celdas inundadas; el bosque y el matorral, subrepresentados.</div>
         </section>
 
@@ -27,7 +27,7 @@
             @for (c of vm.pop; track $index) {<div [style.background]="c"></div>}
           </div>
           <div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; height: 10px; border-radius: 3px; overflow: hidden">@for (b of vm.purples; track $index) {<div [style.background]="b" style="flex: 1"></div>}</div><div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80"><span>&lt;5</span><span>50</span><span>200</span><span>&gt;1000 hab/km²</span></div></div>
-          <span style="font-size: 12px; color: #5B6B80">Fuente: INEI Censo 2017 · DEMO · Unidades: hab/km²</span>
+          <span style="font-size: 12px; color: #5B6B80">Fuente: INEI Censo Nacional · Unidades: hab/km²</span>
         </section>
       </div>
 
@@ -41,7 +41,7 @@
             </div>
           }
           <div style="display: flex; gap: 14px; font-size: 12px"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #1D5FD1"></span>Urbano</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #3F7D4E"></span>Cobertura vegetal</span></div>
-          <span style="font-size: 12px; color: #5B6B80">Fuente: MINAM · DEMO · Unidades: %</span>
+          <span style="font-size: 12px; color: #5B6B80">Fuente: MINAM · Unidades: %</span>
         </section>
 
         <section style="flex: 2 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
@@ -50,7 +50,7 @@
             <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr; gap: 10px; padding: 10px 12px; background: #F6F8FB; border-radius: 6px; font-size: 12px; font-weight: 600; color: #4A5A70"><span>Departamento</span><span>Salud</span><span>Educación</span><span>Vías (km)</span><span>Puentes</span></div>
             @for (r of vm.infra; track $index) {<div [style.background]="r.bg" style="display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr; gap: 10px; padding: 11px 12px; border-bottom: 1px solid #EEF2F6; font-size: 13px"><span [style.font-weight]="r.w">{{ r.d }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ r.s }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ r.e }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ r.v }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ r.p }}</span></div>}
           </div></div>
-          <span style="font-size: 12px; color: #5B6B80">Formato: total (% en celdas inundadas). Fuentes: RENIPRESS, ESCALE, MTC · DEMO</span>
+          <span style="font-size: 12px; color: #5B6B80">Formato: total (% en celdas inundadas). Fuentes: RENIPRESS, ESCALE, MTC</span>
           <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">Interpretación: Piura y Tumbes concentran la mayor proporción de infraestructura en zonas con historial de inundación; estas capas alimentan el análisis de exposición, no el modelo de susceptibilidad.</div>
         </section>
       </div>

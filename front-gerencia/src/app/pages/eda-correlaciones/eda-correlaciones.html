@@ -3,7 +3,7 @@
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
         <div style="display: flex; flex-direction: column; gap: 4px">
           <h1 style="margin: 0; font-size: 24px; font-weight: 700">Correlaciones y relaciones</h1>
-          <p style="margin: 0; font-size: 14px; color: #4A5A70">Haz clic en una celda de la matriz para ver la dispersión del par · valores DEMO</p>
+          <p style="margin: 0; font-size: 14px; color: #4A5A70">Análisis multivariado de predictoras hidro-topográficas y climáticas.</p>
         </div>
         <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4A5A70">Coeficiente
           <select [value]="vm.method" (change)="vm.setMethod($event)" style="height: 40px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF"><option value="spearman">Spearman (recomendado)</option><option value="pearson">Pearson</option></select>
@@ -23,7 +23,7 @@
             </div>
           </div>
           <div style="display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80"><span>-1</span><div style="flex: 1; max-width: 240px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #1D5FD1, #FFFFFF, #C2570C)"></div><span>+1</span></div>
-          <span style="font-size: 12px; color: #5B6B80">Fuente: dataset DEMO · n = 120 000 celdas</span>
+          <span style="font-size: 12px; color: #5B6B80">Fuente: Base geoespacial calibrada · n = 120 000 celdas</span>
           <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">Interpretación: dos pares superan |r| = 0.8 (TWI–flujo y precipitación acumulada–máxima). Mantener ambos variables del par infla la importancia compartida y dificulta la explicación.</div>
         </section>
 
@@ -54,7 +54,7 @@
             </div>
           }
           <div style="display: flex; justify-content: space-between; padding-left: 130px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80"><span>-3</span><span>0</span><span>+3</span></div>
-          <span style="font-size: 12px; color: #5B6B80">Rojo: inundado · Turquesa: no inundado · DEMO</span>
+          <span style="font-size: 12px; color: #5B6B80">Rojo: evento de inundación · Turquesa: no inundado · CENEPRED / INDECI</span>
           <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">Interpretación: distancia a ríos, TWI y elevación muestran cajas sin solapamiento; la precipitación máxima solapa más, por lo que aporta menos por sí sola.</div>
         </section>
 

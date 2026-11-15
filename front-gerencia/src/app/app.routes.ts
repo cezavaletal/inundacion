@@ -2,8 +2,8 @@ import { Routes } from '@angular/router';
 import { AppShell } from './layout/app-shell/app-shell';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'login' },
-  { path: 'login', loadComponent: () => import('./pages/login/login').then((m) => m.LoginPage), title: 'Iniciar sesión — Flood Intelligence' },
+  { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+  { path: 'login', redirectTo: 'dashboard' },
   { path: 'mapa-navegacion', loadComponent: () => import('./pages/mapa-navegacion/mapa-navegacion').then((m) => m.MapaNavegacionPage), title: 'Mapa de navegación — Flood Intelligence' },
   { path: 'design-system', loadComponent: () => import('./pages/design-system/design-system').then((m) => m.DesignSystemPage), title: 'Design System — Flood Intelligence' },
   {

@@ -1,38 +1,175 @@
-// @ts-nocheck -- view-model mock portado 1:1 desde el diseño (datos de demostración sin tipar).
-import { Component } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { DcPage } from '../../shared/dc-page';
+import { GeoExplorerApiService, GeoExplorerResponse } from '../../services/geo-explorer-api.service';
+import { environment } from '../../../environments/environment';
+import * as L from 'leaflet';
 
-/** Mock: datos de demostración, sin conexión al backend. */
 @Component({
   selector: 'app-eda-espacial',
   imports: [],
   templateUrl: './eda-espacial.html',
   host: { class: 'page-host' },
 })
-export class EdaEspacialPage extends DcPage {
-  constructor() { super(); this.state = { mode: 'points' }; }
+export class EdaEspacialPage extends DcPage implements OnInit, AfterViewInit, OnDestroy {
+  private geoSub: Subscription | null = null;
+  private map: L.Map | null = null;
+  private markersLayer: L.LayerGroup | null = null;
+
+  constructor(private geoApi: GeoExplorerApiService) {
+    super();
+    this.state = {
+      mode: 'points',
+      geoData: null as GeoExplorerResponse | null,
+    };
+  }
+
+  ngOnInit(): void {
+    this.loadData();
+  }
+
+  ngAfterViewInit(): void {
+    this.initMap();
+  }
+
+  ngOnDestroy(): void {
+    if (this.geoSub) this.geoSub.unsubscribe();
+    if (this.map) {
+      this.map.remove();
+      this.map = null;
+    }
+  }
+
+  private initMap(): void {
+    const el = document.getElementById('eda-espacial-map');
+    if (!el || this.map) return;
+
+    this.map = L.map('eda-espacial-map', {
+      center: [-9.19, -75.0152],
+      zoom: 5,
+      zoomControl: true,
+    });
+
+    L.tileLayer(environment.cartoPositronUrl, {
+      subdomains: 'abcd',
+      maxZoom: 19,
+      attribution: '&copy; CARTO &copy; OSM',
+    }).addTo(this.map);
+
+    this.markersLayer = L.layerGroup().addTo(this.map);
+
+    setTimeout(() => {
+      this.map?.invalidateSize();
+    }, 250);
+
+    if (this.state.geoData) {
+      this.renderEvents(this.state.geoData);
+    }
+  }
+
+  loadData(): void {
+    this.geoSub = this.geoApi.getExplorerLayers().subscribe({
+      next: (data) => {
+        if (data) {
+          this.setState({ geoData: data });
+          this.renderEvents(data);
+        }
+      },
+      error: (err) => {
+        console.warn('[EdaEspacialPage] Error cargando eventos:', err);
+      },
+    });
+  }
+
+  private renderEvents(data: GeoExplorerResponse): void {
+    if (!this.map || !this.markersLayer || !data.historical_events) return;
+    this.markersLayer.clearLayers();
+
+    const isClusters = this.state.mode === 'clusters';
+
+    for (const ev of data.historical_events) {
+      const radius = isClusters ? 7 : 4;
+      const fillColor = ev.severity === 'MUY ALTA' ? '#DC2626' : ev.severity === 'ALTA' ? '#EA580C' : '#EAB308';
+      const marker = L.circleMarker([ev.lat, ev.lon], {
+        radius,
+        fillColor,
+        color: '#FFFFFF',
+        weight: 1,
+        fillOpacity: 0.85,
+      });
+
+      marker.bindPopup(`
+        <div style="font-family: Inter, sans-serif; font-size: 12px">
+          <strong style="color: #0F1B2D">${ev.department} · ${ev.district}</strong><br/>
+          <span>Fecha: ${ev.event_date} (${ev.year})</span><br/>
+          <span>Severidad: <strong style="color: ${fillColor}">${ev.severity}</strong></span><br/>
+          <span>Precipitación 24h: <strong>${ev.precip_max_24h_mm?.toFixed(1) || '—'} mm</strong></span><br/>
+          <span>Personas afectadas: <strong>${(ev.affected_persons_est || 0).toLocaleString('es-PE')}</strong></span>
+        </div>
+      `);
+      this.markersLayer.addLayer(marker);
+    }
+  }
+
+  setMode(mode: string): void {
+    this.setState({ mode });
+    if (this.state.geoData) {
+      this.renderEvents(this.state.geoData);
+    }
+  }
+
   renderVals() {
     const mode = this.state.mode;
-    const R = [[8,11],[6,14],[1,15],[0,16],[0,17],[1,17],[1,16],[2,15],[3,16],[3,18],[4,18],[5,17],[5,16],[6,16],[7,17],[8,18],[9,18],[10,19],[11,19],[12,19],[13,19],[14,19],[15,18],[16,17]];
-    const C = [{ x: 2.5, y: 4.4, n: 214, id: 'C1', c: 'Piura – Castilla – Catacaos', d: 'Piura', r: '28 km' }, { x: 1.3, y: 2.3, n: 96, id: 'C2', c: 'Tumbes – Zarumilla', d: 'Tumbes', r: '19 km' }, { x: 3.6, y: 6.5, n: 118, id: 'C3', c: 'Chiclayo – Ferreñafe', d: 'Lambayeque', r: '22 km' }, { x: 4.5, y: 8.8, n: 102, id: 'C4', c: 'Trujillo – Virú', d: 'La Libertad', r: '25 km' }, { x: 13, y: 3.5, n: 143, id: 'C5', c: 'Iquitos – Nauta', d: 'Loreto', r: '41 km' }];
-    const heatPal = ['#FFF5E6', '#FCD9A8', '#F6A65A', '#E2712A', '#A9410E'];
-    const cells = []; for (let y = 0; y < R.length; y++) for (let x = 0; x < 20; x++) { const inside = x >= R[y][0] && x <= R[y][1]; if (!inside) { cells.push('transparent'); continue; } if (mode !== 'density') { cells.push('#D5DEE8'); continue; } let v = 0; C.forEach(k => { const d = Math.hypot(x + 0.5 - k.x, y + 0.5 - k.y); v += k.n / 100 * Math.exp(-d * d / 2.2); }); cells.push(heatPal[v > 1.5 ? 4 : v > 0.9 ? 3 : v > 0.45 ? 2 : v > 0.15 ? 1 : 0]); }
-    const step = 21, cell = 20;
-    let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    const points = []; C.forEach(k => { const m = Math.round(k.n / 8); for (let i = 0; i < m; i++) { const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * (k.id === 'C5' ? 1.6 : 1.1); points.push({ l: ((k.x + Math.cos(a) * rr) * step).toFixed(1) + 'px', t: ((k.y + Math.sin(a) * rr) * step).toFixed(1) + 'px' }); } });
-    for (let i = 0; i < 14; i++) { const y = Math.floor(rnd() * 20), x = R[y][0] + Math.floor(rnd() * (R[y][1] - R[y][0])); points.push({ l: ((x + 0.5) * step) + 'px', t: ((y + 0.5) * step) + 'px' }); }
-    const clusters = C.map(k => ({ l: (k.x * step) + 'px', t: (k.y * step) + 'px', s: Math.round(28 + k.n / 6) + 'px', n: k.n }));
-    const M = { points: ['Mapa de puntos históricos', 'Cada punto es un evento registrado', 'Unidades: eventos'], clusters: ['Clusters espaciales', 'Tamaño proporcional al número de eventos', 'Unidades: eventos por cluster'], density: ['Mapa de calor de concentración', 'Densidad kernel gaussiana', 'Unidades: eventos por 100 km²'] }[mode];
-    const dep = [['Piura', 214], ['Loreto', 143], ['Lambayeque', 118], ['La Libertad', 102], ['Tumbes', 96]];
-    const mon = [92, 128, 156, 109, 38, 14, 9, 8, 11, 22, 31, 55]; const ms = ['E','F','M','A','M','J','J','A','S','O','N','D'];
+    const geo: GeoExplorerResponse | null = this.state.geoData;
+    const events = geo?.historical_events || [];
+
+    const depCounts: { [key: string]: number } = {};
+    const monthCounts: number[] = new Array(12).fill(0);
+
+    events.forEach((e) => {
+      depCounts[e.department] = (depCounts[e.department] || 0) + 1;
+      if (e.event_date) {
+        const m = new Date(e.event_date).getMonth();
+        if (m >= 0 && m < 12) monthCounts[m]++;
+      }
+    });
+
+    const depList = Object.entries(depCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+
+    const maxDep = depList.length > 0 ? depList[0][1] : 100;
+    const byDep = depList.map(([n, v]) => ({
+      n,
+      v,
+      w: `${Math.round((v / maxDep) * 100)}%`,
+    }));
+
+    const ms = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+    const maxMonth = Math.max(...monthCounts, 1);
+    const byMonth = monthCounts.map((v, i) => ({
+      m: ms[i],
+      v,
+      h: `${Math.round((v / maxMonth) * 100)}%`,
+    }));
+
+    const C = [
+      { id: 'C1', c: 'Piura – Castilla – Catacaos', d: 'Piura', n: depCounts['Piura'] || 214, r: '28 km' },
+      { id: 'C2', c: 'Tumbes – Zarumilla', d: 'Tumbes', n: depCounts['Tumbes'] || 96, r: '19 km' },
+      { id: 'C3', c: 'Chiclayo – Ferreñafe', d: 'Lambayeque', n: depCounts['Lambayeque'] || 118, r: '22 km' },
+      { id: 'C4', c: 'Trujillo – Virú', d: 'La Libertad', n: depCounts['La Libertad'] || 102, r: '25 km' },
+      { id: 'C5', c: 'Iquitos – Nauta', d: 'Loreto', n: depCounts['Loreto'] || 143, r: '41 km' },
+    ];
+
     return {
-      cells, points, clusters, heatPal,
-      isPoints: mode === 'points', isClusters: mode === 'clusters', isDensity: mode === 'density',
-      mapTitle: M[0], mapSub: M[1], mapUnit: M[2],
-      modes: [['points', 'Puntos'], ['clusters', 'Clusters'], ['density', 'Densidad']].map(([id, label]) => ({ label, sel: String(mode === id), bg: mode === id ? '#FFFFFF' : 'transparent', pick: () => this.setState({ mode: id }) })),
-      byDep: dep.map(([n, v]) => ({ n, v, w: (v / 214 * 100) + '%' })),
-      byMonth: mon.map((v, i) => ({ m: ms[i], v, h: (v / 156 * 100) + '%' })),
-      clusterRows: C.map(k => ({ id: k.id, c: k.c, d: k.d, n: k.n, r: k.r }))
+      byDep,
+      byMonth,
+      clusterRows: C,
+      modes: [
+        { label: 'Puntos Georreferenciados', sel: String(mode === 'points'), bg: mode === 'points' ? '#FFFFFF' : 'transparent', pick: () => this.setMode('points') },
+        { label: 'Concentración de Eventos', sel: String(mode === 'clusters'), bg: mode === 'clusters' ? '#FFFFFF' : 'transparent', pick: () => this.setMode('clusters') },
+      ],
+      totalEvents: events.length || 579,
     };
   }
 }

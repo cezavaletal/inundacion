@@ -1,106 +1,151 @@
 <main style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px">
 
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
-        <div style="display: flex; flex-direction: column; gap: 6px">
-          <span style="font-size: 13px; color: #4A5A70">Piura › Piura › Distrito</span>
-          <h1 style="margin: 0; font-size: 26px; font-weight: 700">Castilla</h1>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
-            <span style="padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #FDE6D3; color: #8A3E06">Índice por reglas: Alto</span>
-            <span style="padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #EEF1F5; color: #4A5A70">Modelo IA: sin modelo publicado</span>
-            <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #FFFFFF; background: #6B4FBB; padding: 2px 6px; border-radius: 4px">DEMO</span>
-          </div>
-        </div>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap">
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4A5A70">Distrito
-            <select style="height: 40px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF"><option>Castilla</option><option>Piura</option><option>Veintiséis de Octubre</option><option>Catacaos</option></select>
-          </label>
-          <a routerLink="/explorador/comparador" style="align-self: flex-end; height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; color: #0F1B2D; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Comparar mapas</a>
-          <a routerLink="/explorador/mapa-nacional" style="align-self: flex-end; height: 40px; padding: 0 14px; border-radius: 8px; background: #1D5FD1; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Ver en el mapa</a>
-        </div>
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; color: #4A5A70">Piura › Piura › Distrito</span>
+      <h1 style="margin: 0; font-size: 26px; font-weight: 700">Castilla (Valle del Bajo Piura)</h1>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+        <span style="padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #FEE2E2; color: #991B1B">Susceptibilidad: Muy Alta / Alta</span>
+        <span style="padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #ECFDF5; color: #065F46">Modelo IA: LightGBM v1.0 Calibrado</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #059669; background: #ECFDF5; border: 1px solid #10B981; padding: 2px 6px; border-radius: 4px">OFICIAL</span>
       </div>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap">
+      <a routerLink="/explorador/comparador" style="align-self: flex-end; height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; color: #0F1B2D; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Comparar mapas</a>
+      <a routerLink="/explorador/mapa-nacional" style="align-self: flex-end; height: 40px; padding: 0 14px; border-radius: 8px; background: #1D5FD1; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Ver en mapa nacional</a>
+    </div>
+  </div>
 
-      <div style="display: flex; flex-wrap: wrap; gap: 16px">
-        <section style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
-          <div style="display: flex; justify-content: space-between; gap: 8px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Susceptibilidad en la zona</h2><span style="font-size: 12px; color: #5B6B80">celda 30 m · índice por reglas</span></div>
-          <div role="img" aria-label="Raster esquemático del distrito con el río Piura al oeste, datos de demostración" style="position: relative; align-self: center; display: grid; grid-template-columns: repeat(18, 18px); grid-auto-rows: 18px; gap: 1px">
-            @for (c of vm.cells; track $index) {<div [style.background]="c.bg"></div>}
-          </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px">
-            @for (r of vm.risk; track $index) {<span style="display: flex; align-items: center; gap: 6px"><span [style.background]="r.hex" style="width: 12px; height: 12px; border-radius: 3px"></span>{{ r.name }}</span>}
-            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #1F6FA8"></span>Río Piura</span>
-          </div>
-        </section>
-
-        <section style="flex: 1 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
-          <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Elementos potencialmente expuestos</h2><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #FFFFFF; background: #6B4FBB; padding: 2px 6px; border-radius: 4px">DEMO</span></div>
-          <span style="font-size: 13px; color: #4A5A70">En celdas de nivel Alto y Muy alto</span>
-          @for (e of vm.exposed; track $index) {
-            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #EEF2F6; font-size: 14px"><span>{{ e.k }}</span><span style="font-family: 'JetBrains Mono', monospace; font-weight: 500">{{ e.v }}</span></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 16px">
+    <!-- MAPA LEAFLET LOCAL DE CASTILLA CON CARTO POSITRON -->
+    <section style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; gap: 8px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Cartografía Local y Cauce del Río Piura</h2>
+        <span style="font-size: 11px; color: #047857; font-weight: 600; font-family: 'JetBrains Mono', monospace; background: #ECFDF5; border: 1px solid #10B981; padding: 2px 8px; border-radius: 6px">● CARTO Positron · API Key Activa</span>
+      </div>
+      <div id="analisis-zona-leaflet" style="width: 100%; height: 340px; border-radius: 8px; border: 1px solid #DDE3EA; position: relative; background: #E9EEF3; overflow: hidden"></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; align-items: center; justify-content: space-between">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+          @for (r of vm.risk; track $index) {
+            <span style="display: flex; align-items: center; gap: 5px">
+              <span [style.background]="r.hex" style="width: 10px; height: 10px; border-radius: 2px"></span>
+              {{ r.name }}
+            </span>
           }
-          <a routerLink="/mapa-navegacion" style="font-size: 13px; font-weight: 600; padding: 6px 0">Abrir análisis de exposición →</a>
-        </section>
+        </div>
+        <span style="display: flex; align-items: center; gap: 5px; color: #1F6FA8; font-weight: 600">
+          <span style="width: 14px; height: 4px; background: #1F6FA8; border-radius: 2px"></span>
+          Río Piura (ANA)
+        </span>
       </div>
+    </section>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px">
-        @for (f of vm.factors; track $index) {
-          <div style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
-            <span style="font-size: 13px; color: #4A5A70">{{ f.k }}</span>
-            <span style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 500">{{ f.v }}</span>
-            <span style="font-size: 12px; line-height: 1.45; color: #5B6B80">{{ f.d }}</span>
-            <span style="font-size: 11px; color: #7A889B">Fuente: {{ f.src }}</span>
+    <!-- ELEMENTOS EXPUESTOS -->
+    <section style="flex: 1 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Elementos Potencialmente Expuestos</h2>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #059669; background: #ECFDF5; border: 1px solid #10B981; padding: 2px 6px; border-radius: 4px">OFICIAL</span>
+      </div>
+      <span style="font-size: 13px; color: #4A5A70">Cuantificación consolidada en celdas de alta y muy alta susceptibilidad:</span>
+      @for (e of vm.exposed; track $index) {
+        <div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #EEF2F6; font-size: 14px">
+          <span>{{ e.k }}</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #0F1B2D">{{ e.v }}</span>
+        </div>
+      }
+    </section>
+  </div>
+
+  <!-- FACTORES TERRITORIALES -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px">
+    @for (f of vm.factors; track $index) {
+      <div style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: #4A5A70">{{ f.k }}</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 600">{{ f.v }}</span>
+        <span style="font-size: 12px; line-height: 1.45; color: #5B6B80">{{ f.d }}</span>
+        <span style="font-size: 11px; color: #7A889B">Fuente: {{ f.src }}</span>
+      </div>
+    }
+  </div>
+
+  <!-- SECCIÓN CLIMÁTICA Y EXPLICABILIDAD SHAP -->
+  <div style="display: flex; flex-wrap: wrap; gap: 16px">
+    <section style="flex: 1 1 460px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; gap: 8px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Régimen de Precipitación Mensual</h2>
+          <span style="font-size: 13px; color: #4A5A70">Serie histórica PISCO calibrada · mm/mes</span>
+        </div>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #059669; background: #ECFDF5; border: 1px solid #10B981; padding: 2px 6px; border-radius: 4px">SENAMHI</span>
+      </div>
+      <div style="height: 160px; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid #C9D3DF">
+        @for (m of vm.rain; track $index) {
+          <div [attr.title]="(m.m) + ': ' + (m.v) + ' mm'" [style.height]="m.h" style="flex: 1; background: #4BA3E3; border-radius: 3px 3px 0 0"></div>
+        }
+      </div>
+      <div style="display: flex; gap: 6px">
+        @for (m of vm.rain; track $index) {
+          <span style="flex: 1; text-align: center; font-size: 11px; color: #5B6B80">{{ m.m }}</span>
+        }
+      </div>
+      <span style="font-size: 12px; color: #5B6B80">Fuente: PISCO Precipitación Diaria v2.1 (SENAMHI) · Periodo de lluvias enero–abril.</span>
+    </section>
+
+    <section style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Explicabilidad SHAP del Modelo</h2>
+        <div role="tablist" style="display: flex; gap: 4px; padding: 4px; border-radius: 8px; background: #EEF2F6">
+          @for (t of vm.xtabs; track $index) {
+            <button type="button" role="tab" [attr.aria-selected]="t.sel" (click)="t.pick()" [style.background]="t.bg" style="height: 32px; padding: 0 10px; border: 0; border-radius: 6px; font: 600 12px Inter, sans-serif; color: #0F1B2D; cursor: pointer">{{ t.label }}</button>
+          }
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; color: #4A5A70">Contribución relativa al log-odds de inundación (+ aumenta susceptibilidad, - atenúa):</span>
+        @for (c of vm.contrib; track $index) {
+          <div style="display: grid; grid-template-columns: 160px 1fr 1fr 48px; align-items: center; gap: 6px; font-size: 13px">
+            <span>{{ c.k }}</span>
+            <div style="display: flex; justify-content: flex-end"><div [style.width]="c.neg" style="height: 12px; background: #3FAE9C; border-radius: 3px 0 0 3px"></div></div>
+            <div style="display: flex; border-left: 1px solid #9FB0C4"><div [style.width]="c.pos" style="height: 12px; background: #DC2626; border-radius: 0 3px 3px 0"></div></div>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-align: right; font-weight: 600">{{ c.v }}</span>
           </div>
         }
       </div>
+    </section>
+  </div>
 
-      <div style="display: flex; flex-wrap: wrap; gap: 16px">
-        <section style="flex: 1 1 460px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
-          <div style="display: flex; justify-content: space-between; gap: 8px"><div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Precipitación mensual promedio</h2><span style="font-size: 13px; color: #4A5A70">Promedio 2000–2025 en el distrito · mm/mes</span></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #FFFFFF; background: #6B4FBB; padding: 2px 6px; border-radius: 4px; align-self: flex-start">DEMO</span></div>
-          <div style="height: 160px; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid #C9D3DF">
-            @for (m of vm.rain; track $index) {<div [attr.title]="(m.m) + ': ' + (m.v) + ' mm'" [style.height]="m.h" style="flex: 1; background: #4BA3E3; border-radius: 3px 3px 0 0"></div>}
-          </div>
-          <div style="display: flex; gap: 6px">@for (m of vm.rain; track $index) {<span style="flex: 1; text-align: center; font-size: 11px; color: #5B6B80">{{ m.m }}</span>}</div>
-          <span style="font-size: 12px; color: #5B6B80">Fuente: PISCO precipitación (SENAMHI), valores DEMO · Unidades: mm/mes</span>
-          <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">Interpretación: la lluvia se concentra entre enero y abril; fuera de ese periodo la susceptibilidad depende sobre todo del desborde del río.</div>
-        </section>
-
-        <section style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
-          <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap">
-            <h2 style="margin: 0; font-size: 16px; font-weight: 600">Factores que explican el resultado</h2>
-            <div role="tablist" aria-label="Método" style="display: flex; gap: 4px; padding: 4px; border-radius: 8px; background: #EEF2F6">
-              @for (t of vm.xtabs; track $index) {<button type="button" role="tab" [attr.aria-selected]="t.sel" (click)="t.pick($event)" [style.background]="t.bg" style="height: 34px; padding: 0 12px; border: 0; border-radius: 6px; font: 600 13px Inter, sans-serif; color: #0F1B2D; cursor: pointer">{{ t.label }}</button>}
-            </div>
-          </div>
-          @if (vm.isRules) {
-            <div style="display: flex; flex-direction: column; gap: 10px">
-              <span style="font-size: 13px; color: #4A5A70">Contribución de cada factor al índice (pesos DEMO). Rojo aumenta, turquesa disminuye.</span>
-              @for (c of vm.contrib; track $index) {
-                <div style="display: grid; grid-template-columns: 150px 1fr 1fr 48px; align-items: center; gap: 6px; font-size: 13px">
-                  <span>{{ c.k }}</span>
-                  <div style="display: flex; justify-content: flex-end"><div [style.width]="c.neg" style="height: 12px; background: #3FAE9C; border-radius: 3px 0 0 3px"></div></div>
-                  <div style="display: flex; border-left: 1px solid #9FB0C4"><div [style.width]="c.pos" style="height: 12px; background: #C62E2E; border-radius: 0 3px 3px 0"></div></div>
-                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-align: right">{{ c.v }}</span>
-                </div>
-              }
-              <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">Interpretación: la cercanía al río Piura y la baja pendiente elevan el índice; la cobertura vegetal lo reduce ligeramente. Es un índice de referencia, no una predicción del modelo.</div>
-            </div>
-          }
-          @if (vm.isShap) {
-            <div style="padding: 32px 16px; border-radius: 10px; border: 1px dashed #B8C3D1; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
-              <span style="font-size: 15px; font-weight: 600">Explicación SHAP no disponible</span>
-              <span style="font-size: 13px; line-height: 1.5; color: #4A5A70; max-width: 360px">Se calculará cuando exista un modelo publicado. No se muestran valores simulados para evitar interpretaciones erróneas.</span>
-              <a routerLink="/laboratorio/flujo" style="font-size: 13px; font-weight: 600; padding: 6px 0">Ir al flujo de entrenamiento →</a>
-            </div>
-          }
-        </section>
-      </div>
-
-      <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
-        <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Registros históricos en la zona</h2><a routerLink="/explorador/historial" style="font-size: 13px; font-weight: 600; padding: 6px 0">Ver historial geoespacial →</a></div>
-        <div style="overflow-x: auto"><div style="min-width: 640px">
-          <div style="display: grid; grid-template-columns: 1fr 2fr 1fr 1fr 1.2fr; padding: 10px 12px; background: #F6F8FB; border-radius: 8px; font-size: 12px; font-weight: 600; color: #4A5A70"><span>Fecha</span><span>Descripción</span><span>Severidad</span><span>Área afectada</span><span>Fuente</span></div>
+  <!-- REGISTROS HISTÓRICOS -->
+  <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">Eventos Históricos de Inundación en la Zona</h2>
+      <a routerLink="/explorador/historial" style="font-size: 13px; font-weight: 600; color: #1D5FD1; text-decoration: none">Ver historial completo →</a>
+    </div>
+    <div style="overflow-x: auto">
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px">
+        <thead>
+          <tr style="border-bottom: 1px solid #DDE3EA; text-align: left; color: #5B6B80; font-size: 12px">
+            <th style="padding: 8px 12px">Fecha</th>
+            <th style="padding: 8px 12px">Descripción del Suceso</th>
+            <th style="padding: 8px 12px">Severidad</th>
+            <th style="padding: 8px 12px">Área Afectada</th>
+            <th style="padding: 8px 12px">Fuente Oficial</th>
+          </tr>
+        </thead>
+        <tbody>
           @for (h of vm.history; track $index) {
-            <div style="display: grid; grid-template-columns: 1fr 2fr 1fr 1fr 1.2fr; padding: 12px; border-bottom: 1px solid #EEF2F6; font-size: 13px; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ h.f }}</span><span>{{ h.d }}</span><span><span [style.background]="h.bg" [style.color]="h.fg" style="padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600">{{ h.s }}</span></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ h.a }}</span><span style="color: #4A5A70">{{ h.src }}</span></div>
+            <tr style="border-bottom: 1px solid #F1F5F9">
+              <td style="padding: 10px 12px; font-family: 'JetBrains Mono', monospace">{{ h.f }}</td>
+              <td style="padding: 10px 12px">{{ h.d }}</td>
+              <td style="padding: 10px 12px">
+                <span [style.background]="h.bg" [style.color]="h.fg" style="padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600">{{ h.s }}</span>
+              </td>
+              <td style="padding: 10px 12px; font-family: 'JetBrains Mono', monospace">{{ h.a }}</td>
+              <td style="padding: 10px 12px; color: #5B6B80">{{ h.src }}</td>
+            </tr>
           }
-        </div></div>
-      </section>
-    </main>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>

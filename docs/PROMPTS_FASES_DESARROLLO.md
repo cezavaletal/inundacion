@@ -14,6 +14,7 @@
 6. [Fase 5: Módulo de Reportes Tripartitos y Exportación 600 DPI](#fase-5-módulo-de-reportes-tripartitos-y-exportación-600-dpi)
 7. [Fase 6: Módulo de Inferencia Individual y Severidad](#fase-6-módulo-de-inferencia-individual-y-severidad)
 8. [Fase 7: Optimización Optuna UI y Visualización Científica de Trials](#fase-7-optimización-optuna-ui-y-visualización-científica-de-trials)
+9. [Fase 8: Portal Web Ejecutivo Gerencial en Angular (Front-Gerencia)](#fase-8-portal-web-ejecutivo-gerencial-en-angular-front-gerencia)
 
 ---
 
@@ -421,4 +422,75 @@ Proveer un laboratorio analítico interactivo de AutoML que permita a investigad
    - Pestaña 3: 🔍 Análisis Marginal y Cortes (Slice Plots para inspección individual de hiperparámetros).
    - Pestaña 4: 💾 Ficha Técnica de Mejores Hiperparámetros, Exportación JSON y Aplicación al Modelo.
 ```
+
+---
+
+## Fase 8: Portal Web Ejecutivo Gerencial en Angular (Front-Gerencia)
+```markdown
+Actúa como un Arquitecto de Software Frontend Especialista en Angular 20, Diseñador de Sistemas de Soporte a la Decisión Ejecutiva (Executive DSS / BI Geoespacial) y Especialista en Comunicación del Riesgo de Desastres (CENEPRED / INDECI / SINAGERD).
+Tu tarea es estructurar, conectar y consolidar el Portal Web Ejecutivo Gerencial en `front-gerencia/` (Angular 20), integrándolo con la API REST de FastAPI (`http://localhost:8000/api/v1/`) como el entorno de visualización y gobernanza post-entrenamiento para autoridades y usuarios gerenciales, cumpliendo estrictamente con la Fase 6 de CRISP-DM (Despliegue / Deployment) y las directivas de interoperabilidad de `Promptuario.docx`.
+
+---
+
+### OBJETIVO DEL MÓDULO
+Transformar la aplicación en Angular de `front-gerencia` —actualmente basada en datos mock locales— en un **Portal Ejecutivo de Monitoreo y Toma de Decisiones Post-Entrenamiento (Modo Consulta y Gobernanza)**. Una vez que los modelos de Machine Learning y ensambles híbridos son entrenados, validados y optimizados en el laboratorio técnico (Streamlit / Backend), el portal en Angular permite a ministros, gobernadores regionales, directores de defensa civil y evaluadores del riesgo acceder a una experiencia visual de alto nivel, limpia, intuitiva y 100% orientada a resultados: visualización de KPIs consolidados, cartografía de susceptibilidad CENEPRED, análisis de infraestructura crítica expuesta, alertas tempranas INDECI y descarga inmediata de informes ejecutivos certificados, sin necesidad de interactuar con código, hiperparámetros o consolas técnicas.
+
+---
+
+### PRINCIPIOS DE ARQUITECTURA Y SEPARACIÓN DE ROLES
+
+1. **Separación de Responsabilidades por Perfil de Usuario:**
+   - **Streamlit (`streamlit_app/`):** *Laboratorio de Ingeniería de IA, I+D y Experimentación Científica.* Orientado a Científicos de Datos, Ingenieros de ML e Investigadores. Permite entrenar modelos, ejecutar validación cruzada anidada, sintonizar con Optuna, analizar curvas ROC/PR, calcular valores SHAP y simular inferencia celular interactiva.
+   - **Angular (`front-gerencia/`):** *Portal de Decisión Ejecutiva, Gobernanza y Difusión Institucional.* Orientado a Alcaldes, Gobernadores, Ministros, Directores de COEN / INDECI y Jefes de Operaciones. Modo **solo lectura (Read-Only Post-Entrenamiento)** con visualizaciones directas de la situación territorial actual y el modelo campeón activo.
+
+2. **Flujo de Operación Post-Entrenamiento:**
+   $$\text{Entrenamiento en Lab (Streamlit/API)} \longrightarrow \text{Publicación del Modelo Campeón} \longrightarrow \text{Consumo Automático en Front Gerencial (Angular)}$$
+   El front gerencial no entrena ni ajusta hiperparámetros: lee en tiempo real el estado del sistema desde los endpoints REST de FastAPI y presenta la información digerida para la toma de decisiones estratégicas.
+
+---
+
+### ESPECIFICACIONES TÉCNICAS REQUERIDAS:
+
+1. Arquitectura de Servicios Angular y Desacoplamiento de Mocks:
+   - Reemplazar progresivamente los datos estáticos de `renderVals()` en las páginas clave por Servicios HTTP Angular (`HttpClient` / RxJS) inyectables con tipado estricto (`TypeScript`):
+     * `DashboardService`: Conecta con `GET /api/v1/dashboard/summary` para abastecer el tablero ejecutivo con datos reales:
+       - 6 KPIs ejecutivos: Total de zonas analizadas, superficie en riesgo Alto/Muy Alto (km²), elementos expuestos, eventos históricos registrados, estado del modelo activo y fecha de actualización.
+       - Desglose de superficie por los 5 niveles CENEPRED (Muy Bajo, Bajo, Moderado, Alto, Muy Alto).
+       - Evolución temporal de eventos y distribución de riesgo por cuencas piloto (Piura, Rímac, Amazonas).
+     * `GeoExplorerService`: Conecta con `GET /api/v1/geo/explorer` y `POST /api/v1/exposure/analyze`:
+       - Alimenta el visor cartográfico nacional (`/explorador/mapa-nacional`) con las celdas territoriales, sus probabilidades predichas y categorización oficial.
+       - Permite filtrar dinámicamente por Ámbito Hidrográfico (UH-PIURA, UH-RIMAC, UH-AMAZONAS o Nacional) y Departamento.
+       - Presenta el balance de infraestructura expuesta (hospitales, colegios, vías terrestres, viviendas y hectáreas agrícolas).
+     * `ModelsService`: Conecta con `GET /api/v1/models`:
+       - Muestra la Ficha Ejecutiva del Modelo Campeón Activo (`champion_model_key`), destacando métricas directivas (ROC-AUC, PR-AUC, Recall) y la justificación de selección frente al índice normativo AHP.
+       - Presenta las principales variables detonantes (Top SHAP Global) explicadas en lenguaje hidro-geomorfológico comprensible para no expertos en IA.
+     * `ReportsService`: Conecta con `GET /api/v1/reports` y `GET /api/v1/reports/{report_code}/download/{fmt}`:
+       - Provee acceso directo a la descarga de informes oficiales tripartitos ya generados (PDF Ejecutivo, Word Técnico y Excel Analítico multi-hoja) con visualización de firmas hash SHA-256.
+
+2. Adaptación de Pantallas Ejecutivas de Alto Impacto:
+   - **02 Dashboard Ejecutivo (`/dashboard`):**
+     * Indicadores clave en tarjetas de alto contraste con gradientes institucionales y cifras consolidadas.
+     * Gráfico de distribución de susceptibilidad territorial bajo la paleta oficial CENEPRED (#16a34a, #84cc16, #eab308, #ea580c, #dc2626).
+     * Histograma de eventos históricos por año o por departamento con switch reactivo.
+     * Panel situacional del modelo IA activo con insignia de certificación.
+   - **04–05 Visor Cartográfico y Análisis de Zona (`/explorador/mapa-nacional`, `/explorador/analisis-zona`):**
+     * Visualizador geoespacial optimizado para sala de crisis (*War Room*).
+     * Selector rápido de cuenca/departamento que actualiza al instante las celdas en peligro.
+     * Panel lateral desplegable con el inventario de elementos expuestos y la cota mínima de seguridad sugerida para evacuación.
+   - **03 Centro de Alertas y Notificaciones (`/notificaciones`):**
+     * Alertas situacionales generadas por el sistema (alertas rojas por eventos de lluvia extrema, avisos de activación de quebradas o desbordes).
+     * Recomendaciones directivas de campo para INDECI y SINAGERD (despliegue de maquinaria, preparación de albergues temporales).
+   - **08–10 Centro de Información y Reportes:**
+     * Centro de descarga rápida de los reportes tripartitos oficiales generados por el motor de reportes de la plataforma.
+
+3. Interceptor de Autenticación, Seguridad y RBAC:
+   - `AuthInterceptor` en Angular para adjuntar automáticamente el token JWT (`Authorization: Bearer <token>`) en cada petición al backend.
+   - Servicio de autenticación conectado a `POST /api/v1/auth/login` con almacenamiento seguro de sesión.
+   - Manejo de roles enfocado en directivos (`Usuario consultor` para lectura general y `Analista / Administrador` para descarga de reportes ejecutivos e inspección detallada).
+
+4. Resiliencia, Fallback y Experiencia de Usuario (UX/UI):
+   - Soporte de **Modo Desconectado / Fallback Híbrido**: Si el backend no está disponible o el usuario abre la aplicación sin conexión al servidor, el frontend recurre con gracia a los datos de demostración preconfigurados (`renderVals()`), indicando claramente el estado mediante un banner de conexión (*🟢 En Vivo con API FastAPI* vs *🟡 Modo Demostración Local*).
+   - Animaciones suaves de transición, indicadores de carga (skeletons) y diseño completamente adaptativo para proyectores de sala de crisis y tablets de autoridades en terreno.
+```
+
 

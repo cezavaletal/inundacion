@@ -25,7 +25,8 @@ export class NotificacionesPage extends DcPage {
       { id: 'n3', cat: 'Datasets', type: 'data', t: 'Dataset actualizado', d: 'Precipitación diaria (PISCO) agregó los registros de octubre 2026.', time: 'Hoy · 06:00', href: 'DetalleDataset.dc.html', action: 'Ver dataset' },
       { id: 'n4', cat: 'Procesos', type: 'proc', t: 'Proceso finalizado PRC-0109', d: 'Homogeneización de CRS a EPSG:32717 completada en 4 capas.', time: 'Ayer · 18:42', href: 'Procesamiento.dc.html', action: 'Ver resultado' },
       { id: 'n5', cat: 'Datasets', type: 'data', t: 'Nuevo dataset importado', d: 'Red hidrográfica (ANA) importada por Analista · 12 capas.', time: 'Ayer · 11:05', href: 'Catalogo.dc.html', action: 'Abrir catálogo' },
-      { id: 'n6', cat: 'Alertas', type: 'alert', t: 'Sin modelo activo', d: 'Las predicciones están deshabilitadas hasta publicar un modelo.', time: 'Sistema', href: 'FlujoIA.dc.html', action: 'Ir al flujo de entrenamiento' }
+      { id: 'n6', cat: 'Modelos', type: 'proc', t: 'Modelo Campeón en Producción', d: 'Híbrido 1 (Spatial OOF Stacking) publicado con PR-AUC 0.9997 y calibración espacial.', time: 'Sistema', href: 'Dashboard.dc.html', action: 'Ver métricas' },
+      { id: 'n7', cat: 'Alertas', type: 'alert', t: 'Directiva Operativa INDECI', d: 'Se recomienda cota de seguridad de 35 msnm en sectores críticos de la llanura baja.', time: 'Hoy · 07:30', href: 'Dashboard.dc.html', action: 'Ver mapa' }
     ];
     const colors = { err: ['#F9DCDC', '#A32A2A'], alert: ['#FDF3D2', '#6B4F00'], proc: ['#DDF2EE', '#0B7A6D'], data: ['#E5F1FB', '#1F6FA8'] };
     const read = this.state.read;

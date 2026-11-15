@@ -40,6 +40,11 @@ class Settings(BaseSettings):
     default_metric_crs_18s: str = "EPSG:32718"
     default_metric_crs_19s: str = "EPSG:32719"
 
+    carto_api_key: str = "cb1_5493_1_eb81a711177d38570312b258"
+    carto_positron_url: str = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png?key=cb1_5493_1_eb81a711177d38570312b258"
+    carto_dark_url: str = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png?key=cb1_5493_1_eb81a711177d38570312b258"
+    esri_satellite_url: str = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+
     model_config = SettingsConfigDict(
         env_file=str(BASE_DIR.parent / ".env"),
         env_file_encoding="utf-8",

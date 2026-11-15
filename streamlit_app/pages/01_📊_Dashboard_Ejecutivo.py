@@ -36,8 +36,19 @@ from streamlit_app.modules.ui_helpers import (
 init_session_state()
 log_audit_event("DASHBOARD", "Consulta del Dashboard Ejecutivo", username=st.session_state.username, role=st.session_state.user_role)
 
-st.title("📊 Dashboard Ejecutivo de Susceptibilidad y Exposición a Inundaciones")
-st.caption("Visión panorámica nacional basada en datos de terreno del INDECI, UNOSAT y calibración hidrológica.")
+col_d_title, col_d_portal = st.columns([3, 1])
+with col_d_title:
+    st.title("📊 Dashboard Ejecutivo de Susceptibilidad y Exposición a Inundaciones")
+    st.caption("Visión panorámica nacional basada en datos de terreno del INDECI, UNOSAT y calibración hidrológica.")
+with col_d_portal:
+    st.write("")
+    st.link_button(
+        "🌐 Portal Gerencial (Angular)",
+        url="http://localhost:4200",
+        type="primary",
+        use_container_width=True,
+        help="Abrir la aplicación web ejecutiva en Angular (http://localhost:4200)",
+    )
 st.markdown("---")
 
 df_benchmark = load_real_benchmark_dataset()

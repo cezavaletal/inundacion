@@ -1,6 +1,6 @@
 /** Mapa de artboards del diseño → rutas de la app. */
 export const ROUTE_BY_FILE: Record<string, string> = {
-  'Login.dc.html': '/login',
+  'Login.dc.html': '/dashboard',
   'Main.dc.html': '/mapa-navegacion',
   'DesignSystem.dc.html': '/design-system',
   'Dashboard.dc.html': '/dashboard',

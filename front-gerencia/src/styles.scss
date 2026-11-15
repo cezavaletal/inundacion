@@ -1,3 +1,5 @@
+@import 'leaflet/dist/leaflet.css';
+
 /* Flood Intelligence — tokens base del design system (ver /design-system). */
 :root {
   --fi-navy: #0b1f3a;
@@ -45,4 +47,21 @@ a:hover {
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+
+/* Leaflet Overrides */
+.leaflet-container {
+  font-family: Inter, system-ui, sans-serif !important;
+  z-index: 10 !important;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(15, 27, 45, 0.15) !important;
+}
+
+.leaflet-popup-content {
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+  margin: 12px 14px !important;
 }

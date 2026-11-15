@@ -59,9 +59,31 @@ with st.sidebar:
     st.divider()
     st.info("💡 Usa el menú superior izquierdo para navegar entre los 10 módulos de la plataforma.")
 
+    st.divider()
+    st.markdown("### 🏛️ Portal Gerencial")
+    st.caption("Entorno de toma de decisiones para directivos (Angular 20).")
+    st.link_button(
+        "🌐 Abrir Portal Gerencial",
+        url="http://localhost:4200",
+        type="primary",
+        use_container_width=True,
+        help="Abre el Portal Web Ejecutivo Gerencial en Angular (http://localhost:4200) para autoridades e INDECI.",
+    )
+
 # Encabezado principal
-st.title(APP_TITLE)
-st.markdown(f"**{APP_SUBTITLE}**")
+col_title, col_portal_btn = st.columns([3, 1])
+with col_title:
+    st.title(APP_TITLE)
+    st.markdown(f"**{APP_SUBTITLE}**")
+with col_portal_btn:
+    st.write("")
+    st.link_button(
+        "🌐 Portal Gerencial (Angular)",
+        url="http://localhost:4200",
+        type="primary",
+        use_container_width=True,
+        help="Abrir la aplicación web gerencial en Angular (http://localhost:4200)",
+    )
 st.markdown("---")
 
 # Carga de métricas iniciales del dataset real

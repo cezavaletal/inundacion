@@ -489,6 +489,7 @@ with tab4:
                             f"✅ ¡Hiperparámetros actualizados exitosamente en `models_evaluation_registry.json`! "
                             f"Nuevo score registrado: `{res['best_score']:.4f}`"
                         )
+                        st.info("💡 **Portal Gerencial Actualizado:** Los nuevos hiperparámetros se reflejan automáticamente en el [Portal Ejecutivo Gerencial (Angular)](http://localhost:4200).")
                         log_audit_event(
                             category="MODELOS",
                             action=f"Hiperparámetros Optuna aplicados para {summary['model_key']} por {st.session_state.username}",

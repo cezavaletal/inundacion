@@ -133,7 +133,7 @@ m = folium.Map(
 
 # Capas Base con la API Key oficial de CARTO
 folium.TileLayer(
-    tiles=f"https://{{s}}.basemaps.cartocdn.com/light_all/{{z}}/{{x}}/{{y}}.png?api_key={CARTO_API_KEY}",
+    tiles=f"https://{{s}}.basemaps.cartocdn.com/light_all/{{z}}/{{x}}/{{y}}.png?key={CARTO_API_KEY}",
     attr="&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors &copy; <a href='https://carto.com/attributions'>CARTO</a>",
     name="CartoDB Positron (Claro - Por defecto)",
     subdomains="abcd",
@@ -141,7 +141,7 @@ folium.TileLayer(
 ).add_to(m)
 
 folium.TileLayer(
-    tiles=f"https://{{s}}.basemaps.cartocdn.com/dark_all/{{z}}/{{x}}/{{y}}.png?api_key={CARTO_API_KEY}",
+    tiles=f"https://{{s}}.basemaps.cartocdn.com/dark_all/{{z}}/{{x}}/{{y}}.png?key={CARTO_API_KEY}",
     attr="&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors &copy; <a href='https://carto.com/attributions'>CARTO</a>",
     name="CartoDB Dark Matter (Oscuro)",
     subdomains="abcd",

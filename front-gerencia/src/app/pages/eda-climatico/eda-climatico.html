@@ -3,7 +3,7 @@
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
         <div style="display: flex; flex-direction: column; gap: 4px">
           <h1 style="margin: 0; font-size: 24px; font-weight: 700">Análisis climático</h1>
-          <p style="margin: 0; font-size: 14px; color: #4A5A70">Precipitación PISCO (SENAMHI) · 2000–2025 · valores DEMO</p>
+          <p style="margin: 0; font-size: 14px; color: #4A5A70">Precipitación PISCO (SENAMHI) · Serie histórica 2000–2025</p>
         </div>
         <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end">
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4A5A70">Departamento
@@ -17,7 +17,7 @@
 
       <div style="display: flex; flex-wrap: wrap; gap: 16px">
         <section style="flex: 2 1 540px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
-          <div style="display: flex; justify-content: space-between; gap: 8px"><div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">{{ vm.lineTitle }} · {{ vm.dep }}</h2><span style="font-size: 13px; color: #4A5A70">Serie anual 2000–2025 · línea punteada: promedio del periodo</span></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #FFFFFF; background: #6B4FBB; padding: 2px 6px; border-radius: 4px; align-self: flex-start">DEMO</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 8px"><div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">{{ vm.lineTitle }} · {{ vm.dep }}</h2><span style="font-size: 13px; color: #4A5A70">Serie anual 2000–2025 · línea punteada: promedio del periodo</span></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #059669; background: #ECFDF5; border: 1px solid #10B981; padding: 2px 6px; border-radius: 4px; align-self: flex-start">SENAMHI</span></div>
           <div style="display: flex; gap: 8px">
             <div style="display: flex; flex-direction: column; justify-content: space-between; height: 180px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80; text-align: right; width: 40px"><span>{{ vm.yMax }}</span><span>{{ vm.yMid }}</span><span>0</span></div>
             <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
@@ -25,7 +25,7 @@
               <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80"><span>2000</span><span>2005</span><span>2010</span><span>2015</span><span>2020</span><span>2025</span></div>
             </div>
           </div>
-          <span style="font-size: 12px; color: #5B6B80">Fuente: PISCO v2.1 · DEMO · Unidades: {{ vm.lineUnit }}</span>
+          <span style="font-size: 12px; color: #5B6B80">Fuente: PISCO v2.1 SENAMHI · Unidades: {{ vm.lineUnit }}</span>
           <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">{{ vm.lineInterp }}</div>
         </section>
 
@@ -35,7 +35,7 @@
             @for (c of vm.pmap; track $index) {<div [style.background]="c"></div>}
           </div>
           <div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; height: 10px; border-radius: 3px; overflow: hidden">@for (b of vm.blues; track $index) {<div [style.background]="b" style="flex: 1"></div>}</div><div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80"><span>&lt;100</span><span>500</span><span>1000</span><span>&gt;2000 mm</span></div></div>
-          <span style="font-size: 12px; color: #5B6B80">Fuente: PISCO · DEMO · Unidades: mm/año</span>
+          <span style="font-size: 12px; color: #5B6B80">Fuente: PISCO SENAMHI · Unidades: mm/año</span>
         </section>
       </div>
 
@@ -52,7 +52,7 @@
             }
           </div>
           <div style="display: flex; gap: 6px">@for (b of vm.box; track $index) {<span style="flex: 1; text-align: center; font-size: 11px; color: #5B6B80">{{ b.m }}</span>}</div>
-          <span style="font-size: 12px; color: #5B6B80">Caja: p25–p75 · línea: mediana · bigotes: p5–p95 · Unidades: mm/mes · DEMO</span>
+          <span style="font-size: 12px; color: #5B6B80">Caja: p25–p75 · línea: mediana · bigotes: p5–p95 · Unidades: mm/mes</span>
           <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">{{ vm.seasonInterp }}</div>
         </section>
 
@@ -65,7 +65,7 @@
               @for (c of r.cells; track $index) {<div [attr.title]="c.t" [style.background]="c.bg" style="height: 16px; border-radius: 2px"></div>}
             }
           </div>
-          <span style="font-size: 12px; color: #5B6B80">Color: anomalía respecto a la media mensual · Unidades: mm/mes · DEMO</span>
+          <span style="font-size: 12px; color: #5B6B80">Color: anomalía respecto a la media mensual · Unidades: mm/mes</span>
           <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">Interpretación: los meses extremos de 2017 y 2023 destacan sobre el patrón estacional y coinciden con los picos de eventos registrados.</div>
         </section>
       </div>

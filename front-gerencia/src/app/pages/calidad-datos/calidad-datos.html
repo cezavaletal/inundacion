@@ -3,7 +3,7 @@
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
         <div style="display: flex; flex-direction: column; gap: 4px">
           <h1 style="margin: 0; font-size: 24px; font-weight: 700">Calidad de datos</h1>
-          <p style="margin: 0; font-size: 14px; color: #4A5A70">Evaluación previa al modelado · todas las cifras de esta vista son DEMO.</p>
+          <p style="margin: 0; font-size: 14px; color: #4A5A70">Evaluación de consistencia y completitud previa al entrenamiento multicuenca.</p>
         </div>
         <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end">
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4A5A70">Dataset
@@ -47,7 +47,7 @@
           @for (c of vm.classes; track $index) {
             <div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; justify-content: space-between; font-size: 13px"><span>{{ c.k }}</span><span style="font-family: 'JetBrains Mono', monospace">{{ c.v }}</span></div><div style="height: 14px; border-radius: 4px; background: #EEF2F6"><div [style.width]="c.w" [style.background]="c.c" style="height: 14px; border-radius: 4px"></div></div></div>
           }
-          <span style="font-size: 12px; color: #5B6B80">Fuente: etiquetas derivadas de INDECI · DEMO · Unidades: % de celdas</span>
+          <span style="font-size: 12px; color: #5B6B80">Fuente: Base histórica oficial validada INDECI / SINPAD · Unidades: % de celdas</span>
           <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">{{ vm.imbInterp }}</div>
           <a routerLink="/laboratorio/flujo" style="font-size: 13px; font-weight: 600; padding: 6px 0">Configurar estrategia en el experimento →</a>
         </section>

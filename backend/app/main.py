@@ -594,6 +594,12 @@ def get_dashboard_summary(
         "temporal_evolution": eda_res["temporal_evolution"],
         "basin_summary": eda_res["basin_geographic_distribution"],
         "top_shap_variables": pred_res["global_shap_top10"],
+        "carto_config": {
+            "api_key": settings.carto_api_key,
+            "positron_url": settings.carto_positron_url,
+            "dark_url": settings.carto_dark_url,
+            "status": "active",
+        },
     }
 
 
@@ -691,6 +697,12 @@ def get_geospatial_explorer_layers(
         "cells": enriched_cells,
         "river_network": river_lines,
         "historical_events": events,
+        "carto_config": {
+            "api_key": settings.carto_api_key,
+            "positron_url": settings.carto_positron_url,
+            "dark_url": settings.carto_dark_url,
+            "status": "active",
+        },
     }
 
 

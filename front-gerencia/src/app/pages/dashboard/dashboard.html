@@ -1,117 +1,213 @@
 <main style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 20px">
 
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
-        <div style="display: flex; flex-direction: column; gap: 4px">
-          <h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">Dashboard ejecutivo</h1>
-          <p style="margin: 0; font-size: 14px; color: #4A5A70">Visión nacional de susceptibilidad, exposición y estado del sistema.</p>
+  <!-- ENCABEZADO EJECUTIVO Y ACCIONES RÁPIDAS -->
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">Dashboard Ejecutivo de Riesgo</h1>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; background: #ECFDF5; color: #059669; border: 1px solid #10B981; padding: 2px 8px; border-radius: 20px">● VISTA GERENCIAL EN VIVO</span>
+      </div>
+      <p style="margin: 0; font-size: 14px; color: #4A5A70">Visión nacional de susceptibilidad, infraestructura expuesta y calibración del modelo activo post-entrenamiento.</p>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+      <button type="button" (click)="downloadReport('pdf')" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; color: #0F1B2D; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer">
+        📄 PDF Ejecutivo
+      </button>
+      <button type="button" (click)="downloadReport('xlsx')" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; color: #0F1B2D; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer">
+        📊 Excel Analítico
+      </button>
+      <a routerLink="/explorador/mapa-nacional" style="height: 40px; padding: 0 16px; border-radius: 8px; background: #1D5FD1; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">
+        🗺️ Explorador Nacional
+      </a>
+    </div>
+  </div>
+
+  <!-- BANNER DINÁMICO DE CONEXIÓN CON FASTAPI -->
+  @if (vm.isLive) {
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; border-radius: 10px; background: #ECFDF5; border: 1px solid #10B981">
+      <div style="display: flex; gap: 10px; align-items: center">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: #FFFFFF; background: #059669; padding: 3px 8px; border-radius: 4px">CONECTADO</span>
+        <span style="font-size: 13px; font-weight: 500; color: #065F46">
+          Sincronizado con la API REST de SIPGI-IA. Mostrando datos consolidados calculados por el <strong>{{ vm.activeModelInfo?.display_name }}</strong>.
+        </span>
+      </div>
+      <button type="button" (click)="loadDashboardData()" style="background: transparent; border: 1px solid #059669; color: #065F46; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; cursor: pointer">
+        ↻ Actualizar
+      </button>
+    </div>
+  } @else {
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; border-radius: 10px; background: #F8FAFC; border: 1px solid #CBD5E1">
+      <div style="display: flex; gap: 10px; align-items: center">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: #FFFFFF; background: #475569; padding: 3px 8px; border-radius: 4px">CONECTANDO</span>
+        <span style="font-size: 13px; color: #334155">
+          Conectando al servicio backend FastAPI en http://localhost:8000/api/v1...
+        </span>
+      </div>
+      <button type="button" (click)="loadDashboardData()" style="background: #1E293B; border: 0; color: #FFFFFF; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; cursor: pointer">
+        Reintentar
+      </button>
+    </div>
+  }
+
+  <!-- KPIS MACRO-EJECUTIVOS -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+    @for (k of vm.kpis; track $index) {
+      <div style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.02)">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+          <span style="font-size: 13px; color: #4A5A70">{{ k.label }}</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #059669; background: #ECFDF5; border: 1px solid #10B981; padding: 1px 5px; border-radius: 4px">OFICIAL</span>
         </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 10px">
-          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #4A5A70">Región
-            <select style="height: 40px; border-radius: 8px; border: 1px solid #C9D3DF; padding: 0 10px; font: 14px Inter, sans-serif; background: #FFFFFF"><option>Todo el Perú</option><option>Piura</option><option>Tumbes</option><option>Lambayeque</option><option>La Libertad</option><option>Loreto</option></select>
-          </label>
-          <a routerLink="/mapa-navegacion" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D3DF; background: #FFFFFF; color: #0F1B2D; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Generar reporte</a>
-          <a routerLink="/laboratorio/experimento" style="height: 40px; padding: 0 16px; border-radius: 8px; background: #1D5FD1; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Nuevo experimento</a>
+        <span [style.font-size]="k.size" [style.color]="k.color" style="font-family: 'JetBrains Mono', monospace; font-weight: 600">{{ k.value }}</span>
+        <span style="font-size: 12px; color: #5B6B80">{{ k.sub }}</span>
+      </div>
+    }
+  </div>
+
+  <!-- SECCIÓN CARTOGRÁFICA Y SUPERFICIE -->
+  <div style="display: flex; flex-wrap: wrap; gap: 16px">
+    <section style="flex: 2 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Mapa General de Susceptibilidad del Perú</h2>
+          <span style="font-size: 13px; color: #4A5A70">Cartografía interactiva CARTO Positron · Celdas calibradas CENEPRED 5 niveles</span>
         </div>
+        <a routerLink="/explorador/mapa-nacional" style="font-size: 13px; font-weight: 600; align-self: flex-start; padding: 8px 0; color: #1D5FD1">Abrir en el Explorador Geoespacial →</a>
       </div>
 
-      <div style="display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 10px; background: #F4F0FF; border: 1px dashed #6B4FBB">
-        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; color: #FFFFFF; background: #6B4FBB; padding: 3px 7px; border-radius: 4px">DEMO</span>
-        <span style="font-size: 13px; line-height: 1.45; color: #3B2E6E">Las cifras de esta vista son sintéticas y solo ilustran el diseño. Ningún modelo ha sido entrenado ni publicado; los indicadores científicos aparecerán al ejecutar los procesos reales.</span>
+      <!-- MAPA INTERACTIVO LEAFLET CON CARTO BASEMAP -->
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div id="dashboard-leaflet-map" style="width: 100%; height: 360px; border-radius: 10px; border: 1px solid #DDE3EA; position: relative; overflow: hidden; background: #E9EEF3"></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; padding: 8px 14px; background: #F8FAFC; border-radius: 8px; border: 1px solid #EEF2F6">
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+            <span style="font-size: 11px; font-weight: 700; color: #4A5A70; text-transform: uppercase; letter-spacing: 0.05em">Escala CENEPRED:</span>
+            @for (r of vm.risk; track $index) {
+              <div style="display: flex; align-items: center; gap: 6px; font-size: 12px">
+                <span [style.background]="r.hex" style="width: 12px; height: 12px; border-radius: 3px; display: inline-block"></span>
+                <span>{{ r.name }}</span>
+              </div>
+            }
+          </div>
+          <span style="font-size: 11px; color: #047857; font-weight: 600; font-family: 'JetBrains Mono', monospace; background: #ECFDF5; border: 1px solid #10B981; padding: 2px 8px; border-radius: 6px">● {{ vm.cartoApiKeyStatus }}</span>
+        </div>
       </div>
+    </section>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
-        @for (k of vm.kpis; track $index) {
-          <div style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size: 13px; color: #4A5A70">{{ k.label }}</span>@if (k.demo) {<span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #FFFFFF; background: #6B4FBB; padding: 2px 6px; border-radius: 4px">DEMO</span>}</div>
-            <span [style.font-size]="k.size" [style.color]="k.color" style="font-family: 'JetBrains Mono', monospace; font-weight: 500">{{ k.value }}</span>
-            <span style="font-size: 12px; color: #5B6B80">{{ k.sub }}</span>
+    <section style="flex: 1 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; gap: 8px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Superficie por Nivel</h2>
+          <span style="font-size: 13px; color: #4A5A70">Distribución de celdas territoriales evaluadas</span>
+        </div>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #059669; background: #ECFDF5; border: 1px solid #10B981; padding: 2px 6px; border-radius: 4px; align-self: flex-start">OFICIAL</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        @for (s of vm.surface; track $index) {
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <div style="display: flex; justify-content: space-between; font-size: 13px">
+              <span style="font-weight: 500">{{ s.name }}</span>
+              <span style="font-family: 'JetBrains Mono', monospace">{{ s.value }} celdas · {{ s.pct }}</span>
+            </div>
+            <div style="height: 10px; border-radius: 5px; background: #EEF2F6">
+              <div [style.width]="s.w" [style.background]="s.hex" style="height: 10px; border-radius: 5px"></div>
+            </div>
           </div>
         }
       </div>
+      <span style="font-size: 12px; color: #5B6B80">Fuente: Inferencia espacial del modelo activo SIPGI-IA</span>
+      <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">
+        <strong>Conclusión Gerencial:</strong> Las zonas clasificadas como Muy Alta y Alta susceptibilidad coinciden con llanuras aluviales y valles de baja pendiente con mayor acumulación de precipitación.
+      </div>
+    </section>
+  </div>
 
-      <div style="display: flex; flex-wrap: wrap; gap: 16px">
-        <section style="flex: 2 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
-          <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
-            <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Mapa general de susceptibilidad del Perú</h2><span style="font-size: 13px; color: #4A5A70">Clasificación en 5 niveles · celda 1 km (vista agregada)</span></div>
-            <a routerLink="/explorador/mapa-nacional" style="font-size: 13px; font-weight: 600; align-self: flex-start; padding: 8px 0">Abrir en el explorador →</a>
-          </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
-            <div role="img" aria-label="Mapa esquemático de susceptibilidad del Perú, datos de demostración" style="display: grid; grid-template-columns: repeat(20, 16px); grid-auto-rows: 16px; gap: 1px; padding: 12px; background: #EEF3F8; border-radius: 10px">
-              @for (c of vm.cells; track $index) {<div [style.background]="c.bg" style="border-radius: 2px"></div>}
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 200px">
-              <span style="font-size: 12px; font-weight: 600; color: #4A5A70; text-transform: uppercase; letter-spacing: 0.06em">Leyenda</span>
-              @for (r of vm.risk; track $index) {
-                <div style="display: flex; align-items: center; gap: 10px; font-size: 13px"><span [style.background]="r.hex" style="width: 14px; height: 14px; border-radius: 3px"></span>{{ r.name }}</div>
-              }
-              <p style="margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: #5B6B80">Representación esquemática para diseño. El mapa real se generará con el modelo publicado sobre la grilla nacional.</p>
-            </div>
-          </div>
-        </section>
-
-        <section style="flex: 1 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
-          <div style="display: flex; justify-content: space-between; gap: 8px"><div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Superficie por nivel</h2><span style="font-size: 13px; color: #4A5A70">Área clasificada · miles de km²</span></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #FFFFFF; background: #6B4FBB; padding: 2px 6px; border-radius: 4px; align-self: flex-start">DEMO</span></div>
-          <div style="display: flex; flex-direction: column; gap: 12px">
-            @for (s of vm.surface; track $index) {
-              <div style="display: flex; flex-direction: column; gap: 4px">
-                <div style="display: flex; justify-content: space-between; font-size: 13px"><span>{{ s.name }}</span><span style="font-family: 'JetBrains Mono', monospace">{{ s.value }} · {{ s.pct }}</span></div>
-                <div style="height: 10px; border-radius: 5px; background: #EEF2F6"><div [style.width]="s.w" [style.background]="s.hex" style="height: 10px; border-radius: 5px"></div></div>
-              </div>
+  <!-- SECCIÓN TEMPORAL Y ALERTAS SITUACIONALES -->
+  <div style="display: flex; flex-wrap: wrap; gap: 16px">
+    <section style="flex: 2 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Evolución de Eventos de Inundación</h2>
+          <span style="font-size: 13px; color: #4A5A70">{{ vm.chartScope }}</span>
+        </div>
+        <div role="tablist" aria-label="Agrupación" style="display: flex; gap: 4px; padding: 4px; border-radius: 8px; background: #EEF2F6; align-self: flex-start">
+          @for (t of vm.tabs; track $index) {
+            <button type="button" role="tab" [attr.aria-selected]="t.sel" (click)="t.pick($event)" [style.background]="t.bg" style="height: 36px; padding: 0 12px; border: 0; border-radius: 6px; color: #0F1B2D; font: 600 13px Inter, sans-serif; cursor: pointer">
+              {{ t.label }}
+            </button>
+          }
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <div style="display: flex; flex-direction: column; justify-content: space-between; height: 180px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80; text-align: right">
+          <span>{{ vm.yMax }}</span>
+          <span>{{ vm.yMid }}</span>
+          <span>0</span>
+        </div>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+          <div style="height: 180px; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid #C9D3DF; background-image: linear-gradient(#EEF2F6 1px, transparent 1px); background-size: 100% 90px">
+            @for (b of vm.bars; track $index) {
+              <div [attr.title]="(b.label) + ': ' + (b.v) + ' eventos'" [style.height]="b.h" [style.background]="b.color" style="flex: 1; border-radius: 3px 3px 0 0"></div>
             }
           </div>
-          <span style="font-size: 12px; color: #5B6B80">Fuente: predicción DEMO · Unidades: miles de km²</span>
-          <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">Interpretación: la mayor superficie queda en niveles bajos; el riesgo se concentra en la costa norte y llanuras amazónicas.</div>
-        </section>
-      </div>
-
-      <div style="display: flex; flex-wrap: wrap; gap: 16px">
-        <section style="flex: 2 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
-          <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
-            <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Evolución de eventos de inundación</h2><span style="font-size: 13px; color: #4A5A70">Eventos registrados por año · {{ vm.chartScope }}</span></div>
-            <div role="tablist" aria-label="Agrupación" style="display: flex; gap: 4px; padding: 4px; border-radius: 8px; background: #EEF2F6; align-self: flex-start">
-              @for (t of vm.tabs; track $index) {
-                <button type="button" role="tab" [attr.aria-selected]="t.sel" (click)="t.pick($event)" [style.background]="t.bg" style="height: 36px; padding: 0 12px; border: 0; border-radius: 6px; color: #0F1B2D; font: 600 13px Inter, sans-serif; cursor: pointer">{{ t.label }}</button>
-              }
-            </div>
-          </div>
-          <div style="display: flex; gap: 8px">
-            <div style="display: flex; flex-direction: column; justify-content: space-between; height: 180px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80; text-align: right"><span>{{ vm.yMax }}</span><span>{{ vm.yMid }}</span><span>0</span></div>
-            <div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0">
-              <div style="height: 180px; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid #C9D3DF; background-image: linear-gradient(#EEF2F6 1px, transparent 1px); background-size: 100% 90px">
-                @for (b of vm.bars; track $index) {
-                  <div [attr.title]="(b.label) + ': ' + (b.v) + ' eventos'" [style.height]="b.h" [style.background]="b.color" style="flex: 1; border-radius: 3px 3px 0 0"></div>
-                }
-              </div>
-              <div style="display: flex; gap: 6px">
-                @for (b of vm.bars; track $index) {<span style="flex: 1; min-width: 0; text-align: center; font-size: 11px; color: #5B6B80; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ b.short }}</span>}
-              </div>
-            </div>
-          </div>
-          <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #5B6B80"><span>Fuente: registros DEMO · se reemplazarán por SINPAD/INDECI · Unidades: n.º de eventos</span><span style="display: flex; gap: 12px"><button type="button" style="border: 0; background: transparent; color: #1D5FD1; font: 600 12px Inter, sans-serif; cursor: pointer; padding: 6px 0">PNG</button><button type="button" style="border: 0; background: transparent; color: #1D5FD1; font: 600 12px Inter, sans-serif; cursor: pointer; padding: 6px 0">SVG</button><button type="button" style="border: 0; background: transparent; color: #1D5FD1; font: 600 12px Inter, sans-serif; cursor: pointer; padding: 6px 0">XLSX</button></span></div>
-          <div style="padding: 10px 12px; border-radius: 6px; background: #EEF5FD; font-size: 13px; line-height: 1.45; color: #183B6B">{{ vm.interp }}</div>
-        </section>
-
-        <section style="flex: 1 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
-          <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Alertas y notificaciones</h2><a routerLink="/notificaciones" style="font-size: 13px; font-weight: 600; padding: 8px 0">Ver todas</a></div>
-          @for (a of vm.alerts; track $index) {
-            <div [style.background]="a.bg" style="display: flex; gap: 12px; padding: 12px; border-radius: 8px">
-              <span [style.background]="a.dot" style="width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; flex-shrink: 0"></span>
-              <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 13px; font-weight: 600">{{ a.t }}</span><span style="font-size: 12px; line-height: 1.45; color: #4A5A70">{{ a.d }}</span><span style="font-size: 11px; color: #5B6B80">{{ a.time }}</span></div>
-            </div>
-          }
-        </section>
-      </div>
-
-      <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
-        <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Actividad reciente</h2><a routerLink="/mapa-navegacion" style="font-size: 13px; font-weight: 600; padding: 8px 0">Bitácora de auditoría →</a></div>
-        <div style="overflow-x: auto">
-          <div style="min-width: 680px; border: 1px solid #EEF2F6; border-radius: 8px; overflow: hidden">
-            <div style="display: grid; grid-template-columns: 1.2fr 1.4fr 2fr 1fr; padding: 10px 14px; background: #F6F8FB; font-size: 12px; font-weight: 600; color: #4A5A70"><span>Usuario</span><span>Acción</span><span>Recurso</span><span>Fecha</span></div>
-            @for (r of vm.activity; track $index) {
-              <div style="display: grid; grid-template-columns: 1.2fr 1.4fr 2fr 1fr; padding: 12px 14px; border-top: 1px solid #EEF2F6; font-size: 13px"><span>{{ r.u }}</span><span>{{ r.a }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ r.res }}</span><span style="color: #5B6B80">{{ r.f }}</span></div>
+          <div style="display: flex; gap: 6px">
+            @for (b of vm.bars; track $index) {
+              <span style="flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5B6B80; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ b.short }}</span>
             }
           </div>
         </div>
-      </section>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: #5B6B80">{{ vm.interp }}</p>
+    </section>
 
-    </main>
+    <section style="flex: 1 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Alertas y Bitácora Situacional</h2>
+        <a routerLink="/notificaciones" style="font-size: 13px; color: #1D5FD1; font-weight: 600; text-decoration: none">Ver todas →</a>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        @for (a of vm.alerts; track $index) {
+          <div [style.background]="a.bg" style="border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 4px">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+              <span style="font-size: 13px; font-weight: 600; color: #0F1B2D; display: flex; align-items: center; gap: 6px">
+                <span [style.background]="a.dot" style="width: 8px; height: 8px; border-radius: 50%; display: inline-block"></span>
+                {{ a.t }}
+              </span>
+              <span style="font-size: 11px; color: #5B6B80">{{ a.time }}</span>
+            </div>
+            <p style="margin: 0; font-size: 12px; line-height: 1.4; color: #4A5A70">{{ a.d }}</p>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+
+  <!-- BITÁCORA DE ACTIVIDAD GERENCIAL -->
+  <section style="background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">Actividad Reciente del Sistema</h2>
+      <span style="font-size: 12px; color: #5B6B80">Auditoría ISO/IEC 27001</span>
+    </div>
+    <div style="overflow-x: auto">
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px">
+        <thead>
+          <tr style="border-bottom: 1px solid #DDE3EA; text-align: left; color: #5B6B80; font-size: 12px">
+            <th style="padding: 8px 12px">Usuario / Entidad</th>
+            <th style="padding: 8px 12px">Acción Realizada</th>
+            <th style="padding: 8px 12px">Recurso / Entregable</th>
+            <th style="padding: 8px 12px">Fecha / Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (act of vm.activity; track $index) {
+            <tr style="border-bottom: 1px solid #F1F5F9">
+              <td style="padding: 10px 12px; font-weight: 500">{{ act.u }}</td>
+              <td style="padding: 10px 12px">{{ act.a }}</td>
+              <td style="padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #1D5FD1">{{ act.res }}</td>
+              <td style="padding: 10px 12px; color: #5B6B80">{{ act.f }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>

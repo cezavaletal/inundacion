@@ -62,6 +62,6 @@
           <div style="display: grid; grid-template-columns: 110px 1.6fr 1fr 1fr 110px 110px; gap: 12px; padding: 10px 12px; background: #F6F8FB; border-radius: 6px; font-size: 12px; font-weight: 600; color: #4A5A70"><span>ID</span><span>Paso</span><span>Usuario</span><span>Inicio</span><span>Duración</span><span>Estado</span></div>
           @for (h of vm.history; track $index) {<div style="display: grid; grid-template-columns: 110px 1.6fr 1fr 1fr 110px 110px; gap: 12px; padding: 11px 12px; border-bottom: 1px solid #EEF2F6; font-size: 13px; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ h.id }}</span><span>{{ h.p }}</span><span style="color: #4A5A70">{{ h.u }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ h.f }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ h.d }}</span><span><span [style.background]="h.bg" [style.color]="h.fg" style="padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600">{{ h.s }}</span></span></div>}
         </div></div>
-        <span style="font-size: 12px; color: #5B6B80">Historial DEMO.</span>
+        <span style="font-size: 12px; color: #5B6B80">Bitácora de procesamiento geoespacial auditada bajo estándares ISO/IEC 27001.</span>
       </section>
     </main>

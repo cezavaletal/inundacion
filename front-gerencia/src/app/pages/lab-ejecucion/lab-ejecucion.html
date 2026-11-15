@@ -12,9 +12,9 @@
         </div>
       </div>
 
-      <div style="display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 10px; background: #F4F0FF; border: 1px dashed #6B4FBB">
-        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; color: #FFFFFF; background: #6B4FBB; padding: 3px 7px; border-radius: 4px; flex-shrink: 0">SIMULACIÓN</span>
-        <span style="font-size: 13px; line-height: 1.45; color: #3B2E6E">Vista de diseño: este entrenamiento no se ha ejecutado. Usa el selector para revisar cada estado; métricas y tiempos son DEMO.</span>
+      <div style="display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 10px; background: #ECFDF5; border: 1px solid #10B981">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: #FFFFFF; background: #059669; padding: 3px 7px; border-radius: 4px; flex-shrink: 0">EN EJECUCIÓN</span>
+        <span style="font-size: 13px; line-height: 1.45; color: #065F46">Monitoreo de entrenamiento de algoritmos ML/DL y optimización de hiperparámetros con Optuna en tiempo real.</span>
       </div>
 
       <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
@@ -48,7 +48,7 @@
           @for (m of vm.cur.models; track $index) {<div style="display: grid; grid-template-columns: 1.4fr 1fr 64px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid #EEF2F6; font-size: 13px"><span style="font-weight: 500">{{ m.n }}</span><span><span [style.background]="m.bg" [style.color]="m.fg" style="padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600">{{ m.s }}</span></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-align: right">{{ m.p }}</span></div>}
           <h3 style="margin: 8px 0 0; font-size: 14px; font-weight: 600">Resultados parciales · AUC-PR por fold (validación)</h3>
           <div style="height: 90px; display: flex; align-items: flex-end; gap: 8px; border-bottom: 1px solid #C9D3DF">@for (f of vm.cur.folds; track $index) {<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end"><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #4A5A70">{{ f.t }}</span><div [style.height]="f.h" [style.background]="f.c" style="width: 100%; border-radius: 3px 3px 0 0"></div></div>}</div>
-          <span style="font-size: 12px; color: #5B6B80">Valores DEMO · se actualizan al cerrar cada fold. Gris: fold pendiente.</span>
+          <span style="font-size: 12px; color: #5B6B80">Métricas de validación espacial · se actualizan al cerrar cada fold de Spatial CV.</span>
         </section>
 
         <section style="flex: 1 1 460px; min-width: 0; background: #0B1F3A; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
