@@ -25,6 +25,7 @@ Plataforma científica y operacional desarrollada bajo la metodología **CRISP-D
 7. **4.7 Módulo de Reportes:** Generación y descarga real de reportes científicos en **PDF**, **Word (`.docx`)** y **Excel (`.xlsx`)** con las 10 secciones requeridas.
 8. **4.8 Módulo de Usuarios, Roles y Perfiles:** Autenticación JWT y control de acceso por 4 roles (`Administrador`, `Investigador`, `Analista`, `Usuario consultor`) más recuperación de contraseña.
 9. **4.9 Módulo de Auditoría y Bitácora:** Registro inmutable y consulta filtrable de todas las acciones ejecutadas en la plataforma.
+10. **Protocolo Científico v2 (Streamlit, página 11 `🧪 Protocolo Artículo v2`):** motor `backend/app/ml/research_protocol_v2.py` con CV espacial anidada leave-one-block-out con buffer (Optuna en el bucle interno), Out-of-Time estricto, transferencia multicuenca (vertiente/cuenca), sensibilidad al muestreo negativo, calibración (Murphy, ECE) y DeLong/McNemar con Holm. Exporta Excel (17 tablas), JSON y un anexo metodológico en Markdown con los parámetros de entrenamiento, validación e hiperparámetros. También por consola: `cd backend; ..\.venv\Scripts\python.exe -m app.ml.research_protocol_v2 --dataset seed --trials 15 --bootstraps 1000` (salida en `backend/artifacts/research_v2/`).
 
 ---
 

@@ -1,0 +1,444 @@
+{
+  "description": "TreeSHAP sobre modelos finales entrenados con las 800 celdas y los hiperparámetros consolidados",
+  "XGBOOST": [
+    {
+      "variable": "antecedent_precip_api_mm",
+      "label": "Precipitación antecedente (API-15)",
+      "category": "CLIMATICA",
+      "unit": "mm",
+      "mean_abs_shap": 1.0396,
+      "relative_importance_pct": 18.15,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.848
+    },
+    {
+      "variable": "precip_max_24h_mm",
+      "label": "Precipitación máxima en 24h",
+      "category": "CLIMATICA",
+      "unit": "mm/día",
+      "mean_abs_shap": 0.88,
+      "relative_importance_pct": 15.36,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.823
+    },
+    {
+      "variable": "dist_river_m",
+      "label": "Distancia a ríos principales",
+      "category": "HIDROLOGICA",
+      "unit": "m",
+      "mean_abs_shap": 0.6758,
+      "relative_importance_pct": 11.8,
+      "effect_direction": "REDUCE SUSCEPTIBILIDAD (-)",
+      "feature_shap_correlation": -0.91
+    },
+    {
+      "variable": "precip_accum_mm",
+      "label": "Precipitación acumulada",
+      "category": "CLIMATICA",
+      "unit": "mm",
+      "mean_abs_shap": 0.5732,
+      "relative_importance_pct": 10.01,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.843
+    },
+    {
+      "variable": "slope_deg",
+      "label": "Pendiente del terreno",
+      "category": "TOPOGRAFICA",
+      "unit": "grados (°)",
+      "mean_abs_shap": 0.5639,
+      "relative_importance_pct": 9.84,
+      "effect_direction": "REDUCE SUSCEPTIBILIDAD (-)",
+      "feature_shap_correlation": -0.913
+    },
+    {
+      "variable": "twi",
+      "label": "Índice Topográfico de Humedad (TWI)",
+      "category": "TOPOGRAFICA",
+      "unit": "adimensional",
+      "mean_abs_shap": 0.4322,
+      "relative_importance_pct": 7.54,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.877
+    },
+    {
+      "variable": "precip_intensity_mm_h",
+      "label": "Intensidad de precipitación",
+      "category": "CLIMATICA",
+      "unit": "mm/h",
+      "mean_abs_shap": 0.32,
+      "relative_importance_pct": 5.58,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.796
+    },
+    {
+      "variable": "drainage_density_km_km2",
+      "label": "Densidad de drenaje",
+      "category": "HIDROLOGICA",
+      "unit": "km/km²",
+      "mean_abs_shap": 0.2579,
+      "relative_importance_pct": 4.5,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.858
+    },
+    {
+      "variable": "basin_compactness_kc",
+      "label": "Compacidad de cuenca (Gravelius Kc)",
+      "category": "HIDROLOGICA",
+      "unit": "adimensional",
+      "mean_abs_shap": 0.2404,
+      "relative_importance_pct": 4.2,
+      "effect_direction": "REDUCE SUSCEPTIBILIDAD (-)",
+      "feature_shap_correlation": -0.897
+    },
+    {
+      "variable": "geomorph_suscept_index",
+      "label": "Características geomorfológicas",
+      "category": "TERRITORIAL",
+      "unit": "escala ordinal (1-5)",
+      "mean_abs_shap": 0.2385,
+      "relative_importance_pct": 4.16,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.796
+    },
+    {
+      "variable": "flow_accumulation_log",
+      "label": "Acumulación de flujo (log)",
+      "category": "TOPOGRAFICA",
+      "unit": "ln(celdas)",
+      "mean_abs_shap": 0.1048,
+      "relative_importance_pct": 1.83,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.707
+    },
+    {
+      "variable": "curvature",
+      "label": "Curvatura del terreno",
+      "category": "TOPOGRAFICA",
+      "unit": "1/100 m",
+      "mean_abs_shap": 0.0723,
+      "relative_importance_pct": 1.26,
+      "effect_direction": "REDUCE SUSCEPTIBILIDAD (-)",
+      "feature_shap_correlation": -0.876
+    },
+    {
+      "variable": "urban_fraction",
+      "label": "Fracción de zonas urbanizadas",
+      "category": "TERRITORIAL",
+      "unit": "proporción [0-1]",
+      "mean_abs_shap": 0.066,
+      "relative_importance_pct": 1.15,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.828
+    },
+    {
+      "variable": "infra_density_km_km2",
+      "label": "Densidad de infraestructura vial y drenaje",
+      "category": "TERRITORIAL",
+      "unit": "km/km²",
+      "mean_abs_shap": 0.0619,
+      "relative_importance_pct": 1.08,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.762
+    },
+    {
+      "variable": "dist_waterbody_m",
+      "label": "Proximidad a cuerpos de agua",
+      "category": "HIDROLOGICA",
+      "unit": "m",
+      "mean_abs_shap": 0.0503,
+      "relative_importance_pct": 0.88,
+      "effect_direction": "REDUCE SUSCEPTIBILIDAD (-)",
+      "feature_shap_correlation": -0.866
+    },
+    {
+      "variable": "seasonality_index",
+      "label": "Estacionalidad climática",
+      "category": "CLIMATICA",
+      "unit": "índice [0-1]",
+      "mean_abs_shap": 0.0493,
+      "relative_importance_pct": 0.86,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.889
+    },
+    {
+      "variable": "elevation_m",
+      "label": "Elevación del terreno",
+      "category": "TOPOGRAFICA",
+      "unit": "m s.n.m.",
+      "mean_abs_shap": 0.0312,
+      "relative_importance_pct": 0.54,
+      "effect_direction": "REDUCE SUSCEPTIBILIDAD (-)",
+      "feature_shap_correlation": -0.648
+    },
+    {
+      "variable": "pop_density_hab_km2",
+      "label": "Densidad poblacional",
+      "category": "TERRITORIAL",
+      "unit": "hab/km²",
+      "mean_abs_shap": 0.0258,
+      "relative_importance_pct": 0.45,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.838
+    },
+    {
+      "variable": "aspect_deg",
+      "label": "Orientación del terreno (Aspecto)",
+      "category": "TOPOGRAFICA",
+      "unit": "grados acimutales (°)",
+      "mean_abs_shap": 0.0252,
+      "relative_importance_pct": 0.44,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.169
+    },
+    {
+      "variable": "lulc_runoff_coeff",
+      "label": "Uso y cobertura del suelo (Coef. escorrentía)",
+      "category": "TERRITORIAL",
+      "unit": "coeficiente [0-1]",
+      "mean_abs_shap": 0.0119,
+      "relative_importance_pct": 0.21,
+      "effect_direction": "REDUCE SUSCEPTIBILIDAD (-)",
+      "feature_shap_correlation": -0.776
+    },
+    {
+      "variable": "strahler_order",
+      "label": "Orden de corrientes (Strahler)",
+      "category": "HIDROLOGICA",
+      "unit": "orden (1-7)",
+      "mean_abs_shap": 0.009,
+      "relative_importance_pct": 0.16,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.779
+    }
+  ],
+  "HYBRID_RF_XGB": [
+    {
+      "variable": "antecedent_precip_api_mm",
+      "label": "Precipitación antecedente (API-15)",
+      "category": "CLIMATICA",
+      "unit": "mm",
+      "mean_abs_shap": 0.6166,
+      "relative_importance_pct": 18.75,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.848
+    },
+    {
+      "variable": "precip_max_24h_mm",
+      "label": "Precipitación máxima en 24h",
+      "category": "CLIMATICA",
+      "unit": "mm/día",
+      "mean_abs_shap": 0.4755,
+      "relative_importance_pct": 14.46,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.82
+    },
+    {
+      "variable": "dist_river_m",
+      "label": "Distancia a ríos principales",
+      "category": "HIDROLOGICA",
+      "unit": "m",
+      "mean_abs_shap": 0.3954,
+      "relative_importance_pct": 12.02,
+      "effect_direction": "REDUCE SUSCEPTIBILIDAD (-)",
+      "feature_shap_correlation": -0.907
+    },
+    {
+      "variable": "precip_accum_mm",
+      "label": "Precipitación acumulada",
+      "category": "CLIMATICA",
+      "unit": "mm",
+      "mean_abs_shap": 0.3327,
+      "relative_importance_pct": 10.11,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.842
+    },
+    {
+      "variable": "slope_deg",
+      "label": "Pendiente del terreno",
+      "category": "TOPOGRAFICA",
+      "unit": "grados (°)",
+      "mean_abs_shap": 0.3279,
+      "relative_importance_pct": 9.97,
+      "effect_direction": "REDUCE SUSCEPTIBILIDAD (-)",
+      "feature_shap_correlation": -0.911
+    },
+    {
+      "variable": "twi",
+      "label": "Índice Topográfico de Humedad (TWI)",
+      "category": "TOPOGRAFICA",
+      "unit": "adimensional",
+      "mean_abs_shap": 0.2523,
+      "relative_importance_pct": 7.67,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.867
+    },
+    {
+      "variable": "precip_intensity_mm_h",
+      "label": "Intensidad de precipitación",
+      "category": "CLIMATICA",
+      "unit": "mm/h",
+      "mean_abs_shap": 0.1942,
+      "relative_importance_pct": 5.91,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.776
+    },
+    {
+      "variable": "geomorph_suscept_index",
+      "label": "Características geomorfológicas",
+      "category": "TERRITORIAL",
+      "unit": "escala ordinal (1-5)",
+      "mean_abs_shap": 0.1398,
+      "relative_importance_pct": 4.25,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.795
+    },
+    {
+      "variable": "drainage_density_km_km2",
+      "label": "Densidad de drenaje",
+      "category": "HIDROLOGICA",
+      "unit": "km/km²",
+      "mean_abs_shap": 0.138,
+      "relative_importance_pct": 4.2,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.87
+    },
+    {
+      "variable": "basin_compactness_kc",
+      "label": "Compacidad de cuenca (Gravelius Kc)",
+      "category": "HIDROLOGICA",
+      "unit": "adimensional",
+      "mean_abs_shap": 0.1368,
+      "relative_importance_pct": 4.16,
+      "effect_direction": "REDUCE SUSCEPTIBILIDAD (-)",
+      "feature_shap_correlation": -0.888
+    },
+    {
+      "variable": "flow_accumulation_log",
+      "label": "Acumulación de flujo (log)",
+      "category": "TOPOGRAFICA",
+      "unit": "ln(celdas)",
+      "mean_abs_shap": 0.0622,
+      "relative_importance_pct": 1.89,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.695
+    },
+    {
+      "variable": "infra_density_km_km2",
+      "label": "Densidad de infraestructura vial y drenaje",
+      "category": "TERRITORIAL",
+      "unit": "km/km²",
+      "mean_abs_shap": 0.0422,
+      "relative_importance_pct": 1.28,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.76
+    },
+    {
+      "variable": "urban_fraction",
+      "label": "Fracción de zonas urbanizadas",
+      "category": "TERRITORIAL",
+      "unit": "proporción [0-1]",
+      "mean_abs_shap": 0.0355,
+      "relative_importance_pct": 1.08,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.86
+    },
+    {
+      "variable": "curvature",
+      "label": "Curvatura del terreno",
+      "category": "TOPOGRAFICA",
+      "unit": "1/100 m",
+      "mean_abs_shap": 0.0341,
+      "relative_importance_pct": 1.04,
+      "effect_direction": "REDUCE SUSCEPTIBILIDAD (-)",
+      "feature_shap_correlation": -0.897
+    },
+    {
+      "variable": "dist_waterbody_m",
+      "label": "Proximidad a cuerpos de agua",
+      "category": "HIDROLOGICA",
+      "unit": "m",
+      "mean_abs_shap": 0.0269,
+      "relative_importance_pct": 0.82,
+      "effect_direction": "REDUCE SUSCEPTIBILIDAD (-)",
+      "feature_shap_correlation": -0.871
+    },
+    {
+      "variable": "seasonality_index",
+      "label": "Estacionalidad climática",
+      "category": "CLIMATICA",
+      "unit": "índice [0-1]",
+      "mean_abs_shap": 0.025,
+      "relative_importance_pct": 0.76,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.88
+    },
+    {
+      "variable": "aspect_deg",
+      "label": "Orientación del terreno (Aspecto)",
+      "category": "TOPOGRAFICA",
+      "unit": "grados acimutales (°)",
+      "mean_abs_shap": 0.0165,
+      "relative_importance_pct": 0.5,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.363
+    },
+    {
+      "variable": "elevation_m",
+      "label": "Elevación del terreno",
+      "category": "TOPOGRAFICA",
+      "unit": "m s.n.m.",
+      "mean_abs_shap": 0.0161,
+      "relative_importance_pct": 0.49,
+      "effect_direction": "REDUCE SUSCEPTIBILIDAD (-)",
+      "feature_shap_correlation": -0.724
+    },
+    {
+      "variable": "pop_density_hab_km2",
+      "label": "Densidad poblacional",
+      "category": "TERRITORIAL",
+      "unit": "hab/km²",
+      "mean_abs_shap": 0.0146,
+      "relative_importance_pct": 0.44,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.816
+    },
+    {
+      "variable": "strahler_order",
+      "label": "Orden de corrientes (Strahler)",
+      "category": "HIDROLOGICA",
+      "unit": "orden (1-7)",
+      "mean_abs_shap": 0.0038,
+      "relative_importance_pct": 0.12,
+      "effect_direction": "INCREMENTA SUSCEPTIBILIDAD (+)",
+      "feature_shap_correlation": 0.71
+    },
+    {
+      "variable": "lulc_runoff_coeff",
+      "label": "Uso y cobertura del suelo (Coef. escorrentía)",
+      "category": "TERRITORIAL",
+      "unit": "coeficiente [0-1]",
+      "mean_abs_shap": 0.0029,
+      "relative_importance_pct": 0.09,
+      "effect_direction": "REDUCE SUSCEPTIBILIDAD (-)",
+      "feature_shap_correlation": -0.4
+    }
+  ],
+  "hybrid_meta_coefficients_final": {
+    "integration_strategy": "Spatial Out-of-Fold Stacked Generalization con Modulación Hidro-Topográfica",
+    "meta_features": {
+      "prob_RF_oof": 1.46,
+      "prob_XGB_oof": 1.6359,
+      "uncertainty_std_RF": -0.202,
+      "logit_XGB": 3.0713,
+      "disagreement_abs": -0.2477,
+      "synergy_product": 1.4555,
+      "twi_x_prob_XGB": 0.2189,
+      "slope_x_prob_RF": 0.215,
+      "api_x_synergy": 1.3826,
+      "context_twi": 0.3874,
+      "context_dist_river": -0.0406
+    },
+    "meta_intercept": -2.1189
+  }
+}

@@ -50,10 +50,12 @@ MODEL_DISPLAY_NAMES = {
     "XGBOOST": "XGBoost (Extreme Gradient Boosting)",
     "LIGHTGBM": "LightGBM (Histogram Leaf-Wise GBDT)",
     "HYBRID_RF_XGB": "Híbrido 1: Spatial OOF Stacking (RF + XGB)",
+    "HYBRID_CNN_LSTM": "Híbrido 2: Red Profunda 2D-CNN + LSTM (Espaciotemporal)",
 }
 
 METRIC_LABELS = {
     "PR-AUC": "Área bajo la Curva Precision-Recall (PR-AUC)",
+    "J-Optuna": "Índice Bayesiano Penalizado J_Optuna (AUC-PR - 0.25·Brier - 0.35·SD)",
     "ROC-AUC": "Área bajo la Curva ROC (ROC-AUC)",
     "Recall": "Sensibilidad / Recall (Prioridad Humanitaria)",
     "F1-Score": "F1-Score (Media Armónica)",
@@ -127,125 +129,241 @@ def run_optuna_tuning(
     seed: int = 42,
     custom_ranges: Optional[Dict[str, Any]] = None,
     progress_callback: Optional[Callable[[int, int, float, Dict[str, Any]], None]] = None,
+    df_input: Optional[pd.DataFrame] = None,
+    persist_sqlite: bool = False,
+    resume_study: bool = False,
+    split_mode: str = "CHRONOLOGICAL_ATOMIC",
 ) -> Tuple[optuna.Study, Dict[str, Any]]:
     """
-    Ejecuta el estudio formal de Optimización Bayesiana de Hiperparámetros con Optuna:
-    - Utiliza Tree-structured Parzen Estimator (TPESampler).
-    - Evalúa mediante Validación Cruzada por Bloques Espaciales.
-    - Soporta Random Forest, XGBoost, LightGBM y Stacking Híbrido.
+    Ejecuta el estudio formal de Optimización Bayesiana de Hiperparámetros con Optuna LIBRE DE FUGA:
+    - Separa estrictamente D_train (~70%) y jamás toca D_val (15%) ni D_test (15%).
+    - Ajusta un GeospatialPreprocessor aislado dentro de cada bloque espacial interno.
+    - Soporta Random Forest, XGBoost, LightGBM, Híbrido RF+XGBoost y Híbrido 2D-CNN+LSTM (con HyperbandPruner).
+    - Soporta persistencia SQLite RDBStorage (`optuna_studies.db`) y reanudación verificada por SHA-256.
     """
+    import uuid
+    from app.ml.preprocessing import build_spatiotemporal_tensors, compute_derived_hydrological_features
+    from app.ml.reproducibility import OPTUNA_SQLITE_PATH, compute_dataframe_sha256
+    from app.ml.spatial_cv import create_protocol_70_15_15_split, get_purged_spatial_block_cv
+
     t_start = time.time()
     custom_ranges = custom_ranges or {}
 
-    # 1. Cargar y preparar datos reales
-    if BENCHMARK_CSV_PATH.exists():
-        df = pd.read_csv(BENCHMARK_CSV_PATH)
+    # 1. Cargar dataset primario (SEED_800 con series diarias y sin sesgo de efecto techo por defecto)
+    if df_input is not None and len(df_input) > 0:
+        df_raw = df_input.copy()
     else:
         from app.adapters.seed_generator import load_or_create_seed_dataset
-        df = pd.DataFrame(load_or_create_seed_dataset()["cells"])
+        df_raw = pd.DataFrame(load_or_create_seed_dataset()["cells"])
 
-    preproc = GeospatialPreprocessor()
-    X = preproc.fit_transform(df)
-    y = df["flood_event_target"].astype(int).values if "flood_event_target" in df.columns else np.zeros(len(df), dtype=int)
-    spatial_blocks = df["spatial_block"].astype(int).values if "spatial_block" in df.columns else np.ones(len(df), dtype=int)
+    df = compute_derived_hydrological_features(df_raw).reset_index(drop=True)
+    split_info = create_protocol_70_15_15_split(df, mode=split_mode)
+    df_train = df.iloc[split_info["train_idx"]].reset_index(drop=True)
+    y_train = (
+        df_train["flood_event_target"].astype(int).values
+        if "flood_event_target" in df_train.columns
+        else np.zeros(len(df_train), dtype=int)
+    )
+    train_sha256 = compute_dataframe_sha256(df_train, columns=[c for c in FEATURE_COLUMNS if c in df_train.columns])
+
+    # Precomputar pliegues internos libres de fuga exclusivamente sobre D_train
+    raw_folds = get_purged_spatial_block_cv(df_train, k_folds=5, buffer_km=2.9, seed=seed)[:3]
+    folded_data: List[Dict[str, Any]] = []
+    for fd in raw_folds:
+        tr_p, va_p = fd["train_pos"], fd["val_pos"]
+        if len(np.unique(y_train[tr_p])) < 2 or len(np.unique(y_train[va_p])) < 2:
+            continue
+        df_ftr = df_train.iloc[tr_p]
+        df_fva = df_train.iloc[va_p]
+        prep_f = GeospatialPreprocessor().fit(df_ftr)
+        item: Dict[str, Any] = {
+            "X_tr": prep_f.transform(df_ftr),
+            "y_tr": y_train[tr_p],
+            "X_va": prep_f.transform(df_fva),
+            "y_va": y_train[va_p],
+        }
+        if model_key == "HYBRID_CNN_LSTM":
+            sp_tr, tm_tr, tb_tr = build_spatiotemporal_tensors(df_ftr, prep_f)
+            sp_va, tm_va, tb_va = build_spatiotemporal_tensors(df_fva, prep_f)
+            item.update({"sp_tr": sp_tr, "tm_tr": tm_tr, "tb_tr": tb_tr, "sp_va": sp_va, "tm_va": tm_va, "tb_va": tb_va})
+        folded_data.append(item)
 
     # 2. Definir función objetivo por algoritmo
     def objective(trial: optuna.Trial) -> float:
-        if model_key == "RANDOM_FOREST":
-            n_est_min = custom_ranges.get("rf_n_est_min", 60)
-            n_est_max = custom_ranges.get("rf_n_est_max", 260)
-            depth_min = custom_ranges.get("rf_depth_min", 4)
-            depth_max = custom_ranges.get("rf_depth_max", 14)
+        fold_scores: List[float] = []
 
-            params = {
+        if model_key == "RANDOM_FOREST":
+            n_est_min = int(custom_ranges.get("rf_n_est_min", 100))
+            n_est_max = int(custom_ranges.get("rf_n_est_max", 300))
+            depth_min = int(custom_ranges.get("rf_depth_min", 5))
+            depth_max = int(custom_ranges.get("rf_depth_max", 14))
+
+            params: Dict[str, Any] = {
                 "n_estimators": trial.suggest_int("n_estimators", n_est_min, n_est_max, step=20),
                 "max_depth": trial.suggest_int("max_depth", depth_min, depth_max),
-                "min_samples_split": trial.suggest_int("min_samples_split", 2, 14),
-                "min_samples_leaf": trial.suggest_int("min_samples_leaf", 1, 8),
+                "min_samples_split": trial.suggest_int("min_samples_split", 4, 18, step=2),
+                "min_samples_leaf": trial.suggest_int("min_samples_leaf", 2, 10),
                 "max_features": trial.suggest_categorical("max_features", ["sqrt", "log2", 0.6]),
             }
-            model_factory = lambda: RandomForestClassifier(
-                **params,
-                class_weight="balanced_subsample",
-                random_state=seed + trial.number,
-                n_jobs=-1,
-            )
+            for fd in folded_data:
+                clf = RandomForestClassifier(
+                    **params, class_weight="balanced_subsample", random_state=seed + trial.number, n_jobs=-1
+                )
+                clf.fit(fd["X_tr"], fd["y_tr"])
+                probs = clf.predict_proba(fd["X_va"])[:, 1]
+                fold_scores.append(_calculate_metric_score(target_metric, fd["y_va"], probs))
 
         elif model_key == "XGBOOST":
-            n_est_min = custom_ranges.get("xgb_n_est_min", 60)
-            n_est_max = custom_ranges.get("xgb_n_est_max", 240)
-            lr_min = custom_ranges.get("xgb_lr_min", 0.02)
-            lr_max = custom_ranges.get("xgb_lr_max", 0.20)
+            n_est_min = int(custom_ranges.get("xgb_n_est_min", 80))
+            n_est_max = int(custom_ranges.get("xgb_n_est_max", 260))
+            lr_min = float(custom_ranges.get("xgb_lr_min", 0.02))
+            lr_max = float(custom_ranges.get("xgb_lr_max", 0.16))
 
             params = {
                 "n_estimators": trial.suggest_int("n_estimators", n_est_min, n_est_max, step=20),
-                "max_depth": trial.suggest_int("max_depth", 3, 8),
+                "max_depth": trial.suggest_int("max_depth", 3, 7),
                 "learning_rate": trial.suggest_float("learning_rate", lr_min, lr_max, log=True),
+                "min_child_weight": trial.suggest_float("min_child_weight", 2.0, 10.0),
                 "subsample": trial.suggest_float("subsample", 0.65, 0.95),
                 "colsample_bytree": trial.suggest_float("colsample_bytree", 0.65, 0.95),
-                "reg_alpha": trial.suggest_float("reg_alpha", 0.01, 2.5, log=True),
-                "reg_lambda": trial.suggest_float("reg_lambda", 0.2, 5.0, log=True),
+                "reg_lambda": trial.suggest_float("reg_lambda", 0.5, 8.0, log=True),
             }
-            model_factory = lambda: XGBClassifier(
-                **params,
-                eval_metric="logloss",
-                random_state=seed + trial.number,
-                n_jobs=2,
-            )
+            for fd in folded_data:
+                pos_c = max(1, int(np.sum(fd["y_tr"] == 1)))
+                neg_c = max(1, int(np.sum(fd["y_tr"] == 0)))
+                clf = XGBClassifier(
+                    **params,
+                    scale_pos_weight=round(neg_c / pos_c, 3),
+                    eval_metric="logloss",
+                    random_state=seed + trial.number,
+                    n_jobs=2,
+                )
+                clf.fit(fd["X_tr"], fd["y_tr"])
+                probs = clf.predict_proba(fd["X_va"])[:, 1]
+                fold_scores.append(_calculate_metric_score(target_metric, fd["y_va"], probs))
 
         elif model_key == "LIGHTGBM":
-            n_est_min = custom_ranges.get("lgb_n_est_min", 60)
-            n_est_max = custom_ranges.get("lgb_n_est_max", 240)
-            leaves_min = custom_ranges.get("lgb_leaves_min", 15)
-            leaves_max = custom_ranges.get("lgb_leaves_max", 45)
+            n_est_min = int(custom_ranges.get("lgb_n_est_min", 80))
+            n_est_max = int(custom_ranges.get("lgb_n_est_max", 260))
+            d_max = trial.suggest_int("max_depth", 3, 8)
+            leaves_min = int(custom_ranges.get("lgb_leaves_min", 8))
+            leaves_max = min(int(custom_ranges.get("lgb_leaves_max", 45)), (2 ** d_max) - 1)
 
             params = {
                 "n_estimators": trial.suggest_int("n_estimators", n_est_min, n_est_max, step=20),
-                "num_leaves": trial.suggest_int("num_leaves", leaves_min, leaves_max),
-                "max_depth": trial.suggest_int("max_depth", 3, 8),
-                "learning_rate": trial.suggest_float("learning_rate", 0.02, 0.20, log=True),
-                "min_child_samples": trial.suggest_int("min_child_samples", 10, 30),
+                "max_depth": d_max,
+                "num_leaves": trial.suggest_int("num_leaves", min(leaves_min, leaves_max), max(leaves_min, leaves_max)),
+                "learning_rate": trial.suggest_float("learning_rate", 0.02, 0.16, log=True),
+                "min_child_samples": trial.suggest_int("min_child_samples", 10, 32),
                 "subsample": trial.suggest_float("subsample", 0.65, 0.95),
                 "colsample_bytree": trial.suggest_float("colsample_bytree", 0.65, 0.95),
-                "reg_alpha": trial.suggest_float("reg_alpha", 0.01, 2.5, log=True),
-                "reg_lambda": trial.suggest_float("reg_lambda", 0.2, 4.0, log=True),
+                "reg_lambda": trial.suggest_float("reg_lambda", 0.5, 8.0, log=True),
             }
-            model_factory = lambda: LGBMClassifier(
-                **params,
-                class_weight="balanced",
-                random_state=seed + trial.number,
-                verbose=-1,
-                n_jobs=2,
-            )
+            for fd in folded_data:
+                clf = LGBMClassifier(
+                    **params,
+                    subsample_freq=1,
+                    max_bin=127,
+                    class_weight="balanced",
+                    random_state=seed + trial.number,
+                    verbose=-1,
+                    n_jobs=2,
+                )
+                clf.fit(fd["X_tr"], fd["y_tr"])
+                probs = clf.predict_proba(fd["X_va"])[:, 1]
+                fold_scores.append(_calculate_metric_score(target_metric, fd["y_va"], probs))
 
-        else:  # HYBRID_RF_XGB (Meta-Learner tuning)
+        elif model_key == "HYBRID_CNN_LSTM":
+            from app.ml.hybrid_cnn_lstm import HybridCNNLSTMClassifier
+            lr_min = float(custom_ranges.get("cnn_lr_min", 5e-4))
+            lr_max = float(custom_ranges.get("cnn_lr_max", 6e-3))
+            params = {
+                "arch_profile": trial.suggest_categorical("arch_profile", ["COMPACT_REGULARIZED", "PAPER_ORIGINAL"]),
+                "learning_rate": trial.suggest_float("learning_rate", lr_min, lr_max, log=True),
+                "weight_decay": trial.suggest_float("weight_decay", 1e-4, 2e-2, log=True),
+                "dropout": trial.suggest_float("dropout", 0.15, 0.45),
+                "batch_size": trial.suggest_categorical("batch_size", [16, 32, 48]),
+            }
+            for f_idx, fd in enumerate(folded_data[:2]):
+                def _ep_cb(ep: int, v_pr: float, v_loss: float) -> None:
+                    if f_idx == 0 and ep in (10, 20, 30):
+                        trial.report(v_pr, step=ep)
+                        if trial.should_prune():
+                            raise optuna.TrialPruned()
+
+                clf_dl = HybridCNNLSTMClassifier(
+                    epochs=32,
+                    batch_size=params["batch_size"],
+                    learning_rate=params["learning_rate"],
+                    weight_decay=params["weight_decay"],
+                    dropout=params["dropout"],
+                    arch_profile=params["arch_profile"],
+                    patience=8,
+                    min_epochs=10,
+                    seed=seed + trial.number,
+                )
+                clf_dl.fit(
+                    fd["sp_tr"],
+                    fd["tm_tr"],
+                    fd["tb_tr"],
+                    fd["y_tr"],
+                    val_data=(fd["sp_va"], fd["tm_va"], fd["tb_va"], fd["y_va"]),
+                    epoch_callback=_ep_cb,
+                )
+                probs = clf_dl.predict_proba(fd["sp_va"], fd["tm_va"], fd["tb_va"])[:, 1]
+                fold_scores.append(_calculate_metric_score(target_metric, fd["y_va"], probs))
+
+        else:  # HYBRID_RF_XGB (Meta-Learner tuning corregido con firma exacta)
             from app.ml.hybrid_rf_xgb import SpatialStackedRFXGBHybrid
-            c_min = custom_ranges.get("meta_c_min", 0.05)
-            c_max = custom_ranges.get("meta_c_max", 5.0)
+            c_min = float(custom_ranges.get("meta_c_min", 0.05))
+            c_max = float(custom_ranges.get("meta_c_max", 5.0))
 
             params = {
-                "meta_C": trial.suggest_float("meta_C", c_min, c_max, log=True),
-                "rf_n_estimators": trial.suggest_int("rf_n_estimators", 80, 180, step=20),
+                "meta_c": trial.suggest_float("meta_c", c_min, c_max, log=True),
+                "meta_penalty": trial.suggest_categorical("meta_penalty", ["l2", "elasticnet"]),
+                "logit_scale": trial.suggest_float("logit_scale", 3.0, 8.0),
+                "rf_n_estimators": trial.suggest_int("rf_n_estimators", 100, 200, step=20),
                 "xgb_n_estimators": trial.suggest_int("xgb_n_estimators", 80, 180, step=20),
-                "xgb_learning_rate": trial.suggest_float("xgb_learning_rate", 0.03, 0.15, log=True),
             }
-            model_factory = lambda: SpatialStackedRFXGBHybrid(
-                meta_C=params["meta_C"],
-                rf_n_estimators=params["rf_n_estimators"],
-                xgb_n_estimators=params["xgb_n_estimators"],
-                xgb_learning_rate=params["xgb_learning_rate"],
-            )
+            for fd in folded_data:
+                clf_hyb = SpatialStackedRFXGBHybrid(
+                    meta_c=params["meta_c"],
+                    meta_penalty=params["meta_penalty"],
+                    logit_scale=params["logit_scale"],
+                    rf_n_estimators=params["rf_n_estimators"],
+                    xgb_n_estimators=params["xgb_n_estimators"],
+                    random_state=seed + trial.number,
+                )
+                clf_hyb.fit(fd["X_tr"], fd["y_tr"])
+                probs = clf_hyb.predict_proba(fd["X_va"])[:, 1]
+                fold_scores.append(_calculate_metric_score(target_metric, fd["y_va"], probs))
 
-        score = _evaluate_spatial_folds(model_factory, X, y, spatial_blocks, target_metric, max_folds=3)
-
+        score = float(np.mean(fold_scores)) if fold_scores else 0.5
         if progress_callback:
             progress_callback(trial.number + 1, n_trials, score, params)
-
         return score
 
-    # 3. Configurar estudio con TPESampler
-    sampler = optuna.samplers.TPESampler(seed=seed)
-    study = optuna.create_study(direction="maximize", sampler=sampler)
+    # 3. Configurar estudio con TPESampler + Pruner adaptado + RDBStorage SQLite opcional
+    sampler = optuna.samplers.TPESampler(seed=seed, multivariate=True, group=True)
+    if model_key == "HYBRID_CNN_LSTM":
+        pruner: optuna.pruners.BasePruner = optuna.pruners.HyperbandPruner(min_resource=10, max_resource=32, reduction_factor=3)
+    else:
+        pruner = optuna.pruners.MedianPruner(n_startup_trials=min(5, max(2, n_trials // 2)), n_warmup_steps=1)
+
+    storage_url = f"sqlite:///{OPTUNA_SQLITE_PATH.as_posix()}" if persist_sqlite else None
+    suffix = train_sha256[:8] if resume_study else uuid.uuid4().hex[:8]
+    study_name = f"sipgi_ui_{model_key.lower()}_{suffix}"
+
+    study = optuna.create_study(
+        study_name=study_name,
+        storage=storage_url,
+        load_if_exists=bool(persist_sqlite and resume_study),
+        direction="maximize",
+        sampler=sampler,
+        pruner=pruner,
+    )
+    study.set_user_attr("train_sha256", train_sha256)
+    study.set_user_attr("train_samples", int(len(df_train)))
     study.optimize(objective, n_trials=n_trials)
 
     t_end = time.time()

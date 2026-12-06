@@ -51,8 +51,11 @@ def execute_optuna_optimization_session(
     custom_ranges: Dict[str, Any],
     progress_bar,
     status_text,
+    df_input: Optional[pd.DataFrame] = None,
+    persist_sqlite: bool = True,
+    resume_study: bool = False,
 ) -> Tuple[Any, Dict[str, Any]]:
-    """Ejecuta el estudio Optuna actualizando la barra de progreso reactiva."""
+    """Ejecuta el estudio Optuna exclusivamente sobre D_train (~70%) actualizando la barra reactiva."""
     def _ui_callback(curr_trial: int, total_trials: int, score: float, params: Dict[str, Any]):
         frac = min(1.0, curr_trial / max(1, total_trials))
         progress_bar.progress(frac)
@@ -69,6 +72,9 @@ def execute_optuna_optimization_session(
         seed=seed,
         custom_ranges=custom_ranges,
         progress_callback=_ui_callback,
+        df_input=df_input,
+        persist_sqlite=persist_sqlite,
+        resume_study=resume_study,
     )
 
     # Persistir en session_state para mantener la UI reactiva entre pestañas
@@ -232,8 +238,10 @@ def apply_best_params_to_system(
         role=role,
     )
 
-    # Limpiar cachés para que la app refleje los nuevos parámetros inmediatamente
-    load_models_registry.clear()
-    load_models_bundle.clear()
+    # Limpiar cachés si existen decoradores de Streamlit sin lanzar AttributeError
+    if hasattr(load_models_registry, "clear"):
+        load_models_registry.clear()
+    if hasattr(load_models_bundle, "clear"):
+        load_models_bundle.clear()
     return res
 

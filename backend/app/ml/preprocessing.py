@@ -118,11 +118,15 @@ def build_spatiotemporal_tensors(
     preprocessor: GeospatialPreprocessor,
     patch_size: int = 5,
     seq_len: int = 15,
+    reference_lookup_df: Optional[pd.DataFrame] = None,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
-    Construye los tres tensores de entrada requeridos por el modelo híbrido 2D-CNN + LSTM:
-    1. `X_spatial_patches`: Tensor (N, C_spatial, K, K) representando la vecindad topográfica/hidrológica
-       de cada celda dentro de su cuenca.
+    Construye los tres tensores de entrada requeridos por el modelo híbrido 2D-CNN + LSTM
+    GARANTIZANDO AISLAMIENTO ESPACIAL LIBRE DE FUGA (corrección Vector L1):
+    - Si `reference_lookup_df` es `None`, el diccionario de vecindad `grid_lookup` se construye
+      EXCLUSIVAMENTE con las celdas presentes en `df` (la partición actual: train, val o test por separado),
+      impidiendo que los parches 5x5 de entrenamiento lean atributos de validación o prueba.
+    1. `X_spatial_patches`: Tensor (N, C_spatial, K, K) representando la vecindad topográfica/hidrológica.
     2. `X_temporal_seq`: Tensor (N, T, 3) con la serie diaria de 15 días de:
        [precipitación diaria normalizada, precipitación acumulada móvil, índice API dinámico].
     3. `X_tabular`: Matriz (N, 21) con las variables predictoras estandarizadas.
@@ -135,14 +139,22 @@ def build_spatiotemporal_tensors(
     # Índices de los canales espaciales dentro de FEATURE_COLUMNS
     channel_indices = [preprocessor.feature_columns.index(ch) for ch in SPATIAL_PATCH_CHANNELS]
 
-    # Mapa rápido por (basin_code, grid_row, grid_col) -> vector de canales estandarizados
+    lookup_df = reference_lookup_df if reference_lookup_df is not None else df
+    X_lookup_tab = X_tabular if reference_lookup_df is None else preprocessor.transform(lookup_df)
+    n_lookup = len(lookup_df)
+
+    # Mapa rápido por (basin_code, grid_row, grid_col) -> vector de canales estandarizados AISLADO a la partición
     grid_lookup: Dict[Tuple[str, int, int], np.ndarray] = {}
+    lk_basins = lookup_df["basin_code"].astype(str).values if "basin_code" in lookup_df.columns else np.repeat("DEFAULT", n_lookup)
+    lk_rows = lookup_df["grid_row"].astype(int).values if "grid_row" in lookup_df.columns else np.arange(n_lookup) // 10
+    lk_cols = lookup_df["grid_col"].astype(int).values if "grid_col" in lookup_df.columns else np.arange(n_lookup) % 10
+
+    for idx in range(n_lookup):
+        grid_lookup[(lk_basins[idx], int(lk_rows[idx]), int(lk_cols[idx]))] = X_lookup_tab[idx, channel_indices]
+
     basin_codes = df["basin_code"].astype(str).values if "basin_code" in df.columns else np.repeat("DEFAULT", n_samples)
     grid_rows = df["grid_row"].astype(int).values if "grid_row" in df.columns else np.arange(n_samples) // 10
     grid_cols = df["grid_col"].astype(int).values if "grid_col" in df.columns else np.arange(n_samples) % 10
-
-    for idx in range(n_samples):
-        grid_lookup[(basin_codes[idx], int(grid_rows[idx]), int(grid_cols[idx]))] = X_tabular[idx, channel_indices]
 
     X_spatial_patches = np.zeros((n_samples, n_channels, patch_size, patch_size), dtype=np.float32)
     for idx in range(n_samples):

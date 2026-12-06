@@ -120,10 +120,16 @@ with st.sidebar:
             lgb_leaves = st.slider("Número de Hojas (num_leaves):", 10, 60, (15, 45))
             custom_ranges["lgb_leaves_min"] = lgb_leaves[0]
             custom_ranges["lgb_leaves_max"] = lgb_leaves[1]
+        elif selected_model_key == "HYBRID_CNN_LSTM":
+            cnn_ep = st.slider("Épocas Máximas (con Hyperband + Early Stopping):", 15, 70, 32, step=5)
+            custom_ranges["cnn_max_epochs"] = cnn_ep
         else:
             meta_c = st.slider("Regularización C Meta-Learner:", 0.01, 10.0, (0.05, 5.0))
             custom_ranges["meta_c_min"] = meta_c[0]
             custom_ranges["meta_c_max"] = meta_c[1]
+
+    persist_sqlite_ui = st.checkbox("💾 Persistir en SQLite (optuna_studies.db)", value=True)
+    resume_study_ui = st.checkbox("🔄 Reanudar estudio existente", value=False)
 
     st.markdown("---")
     start_optimization_btn = st.button("🚀 Iniciar Optimización Bayesiana", type="primary", use_container_width=True)
@@ -171,6 +177,9 @@ if start_optimization_btn:
                 custom_ranges=custom_ranges,
                 progress_bar=progress_bar,
                 status_text=status_text,
+                df_input=st.session_state.get("custom_dataset"),
+                persist_sqlite=bool(persist_sqlite_ui),
+                resume_study=bool(resume_study_ui),
             )
             progress_bar.progress(1.0)
             status_text.success(f"✅ ¡Optimización completada! Mejor {selected_metric_key}: `{summary['best_score']:.4f}`")

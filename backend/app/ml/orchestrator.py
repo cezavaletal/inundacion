@@ -244,9 +244,14 @@ def train_and_evaluate_all_models(
     X_test = preprocessor.transform(df_test)
     X_all = preprocessor.transform(df)
 
-    # Tensores espaciotemporales para el modelo híbrido 2D-CNN + LSTM
-    sp_all, tm_all, tb_all = build_spatiotemporal_tensors(df, preprocessor)
-    sp_train, tm_train, tb_train = sp_all[train_idx], tm_all[train_idx], tb_all[train_idx]
+    # Tensores espaciotemporales AISLADOS por partición para evitar fuga de vecindad 5x5 (Vector L1)
+    sp_train, tm_train, tb_train = build_spatiotemporal_tensors(df_train, preprocessor)
+    sp_test, tm_test, tb_test = build_spatiotemporal_tensors(df_test, preprocessor)
+    sp_all = np.zeros((len(df), sp_train.shape[1], sp_train.shape[2], sp_train.shape[3]), dtype=np.float32)
+    tm_all = np.zeros((len(df), tm_train.shape[1], tm_train.shape[2]), dtype=np.float32)
+    tb_all = np.zeros((len(df), tb_train.shape[1]), dtype=np.float32)
+    sp_all[train_idx], tm_all[train_idx], tb_all[train_idx] = sp_train, tm_train, tb_train
+    sp_all[test_idx], tm_all[test_idx], tb_all[test_idx] = sp_test, tm_test, tb_test
 
     # 2. Entrenamiento de las 6 alternativas
     # Modelo 0: Índice Basado en Reglas (AHP Baseline)

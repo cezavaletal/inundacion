@@ -1,0 +1,35 @@
+[
+  {
+    "experiment_id": "EXP-PROT701515-20261206-032146-1dcaa1",
+    "config_signature": "1dcaa10051859fb5a3bf1aa86e621069ab7ca3eae293114552c2f8fc9b61eb50",
+    "created_at_utc": "2026-12-06T03:21:46.776909+00:00",
+    "split_mode": "CHRONOLOGICAL_ATOMIC",
+    "champion_model_key": "LIGHTGBM",
+    "test_roc_auc_champion": 0.9983,
+    "test_brier_champion": 0.0078,
+    "manifest_path": "C:\\Users\\dev\\Documents\\Proyectos\\inundacion\\backend\\artifacts\\experiments\\EXP-PROT701515-20261206-032146-1dcaa1\\manifest.json",
+    "bundle_path": "C:\\Users\\dev\\Documents\\Proyectos\\inundacion\\backend\\artifacts\\checkpoints\\EXP-PROT701515-20261206-032146-1dcaa1\\protocol_full_bundle.joblib"
+  },
+  {
+    "experiment_id": "EXP-PROT701515-20261206-070452-a1ca9f",
+    "config_signature": "a1ca9f822bb55dc0d91ec1b5b87d85b5f5960f7b6704040276b8c9489aa87af4",
+    "created_at_utc": "2026-12-06T07:04:52.088195+00:00",
+    "split_mode": "CHRONOLOGICAL_ATOMIC",
+    "champion_model_key": "HYBRID_RF_XGB",
+    "test_roc_auc_champion": 0.9975,
+    "test_brier_champion": 0.0112,
+    "manifest_path": "C:\\Users\\dev\\Documents\\Proyectos\\inundacion\\backend\\artifacts\\experiments\\EXP-PROT701515-20261206-070452-a1ca9f\\manifest.json",
+    "bundle_path": "C:\\Users\\dev\\Documents\\Proyectos\\inundacion\\backend\\artifacts\\checkpoints\\EXP-PROT701515-20261206-070452-a1ca9f\\protocol_full_bundle.joblib"
+  },
+  {
+    "experiment_id": "EXP-PROT701515-20261206-070714-da195a",
+    "config_signature": "da195aeb4da08049aec4e1491853fe86702ff6c65c08250964e776eb09c7dd54",
+    "created_at_utc": "2026-12-06T07:07:14.776364+00:00",
+    "split_mode": "GEOGRAPHIC_WHOLE_BASIN",
+    "champion_model_key": "XGBOOST",
+    "test_roc_auc_champion": 0.9961,
+    "test_brier_champion": 0.0273,
+    "manifest_path": "C:\\Users\\dev\\Documents\\Proyectos\\inundacion\\backend\\artifacts\\experiments\\EXP-PROT701515-20261206-070714-da195a\\manifest.json",
+    "bundle_path": "C:\\Users\\dev\\Documents\\Proyectos\\inundacion\\backend\\artifacts\\checkpoints\\EXP-PROT701515-20261206-070714-da195a\\protocol_full_bundle.joblib"
+  }
+]
