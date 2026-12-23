@@ -1,0 +1,41 @@
+--- a/backend/app/ml/protocol_runner.py	2026-12-06 07:42:28.226675130 +0000
++++ b/backend/app/ml/protocol_runner.py	2026-12-06 07:49:28.456728018 +0000
+@@ -1041,7 +1041,8 @@
+             std_te = None
+ 
+         # Poscalibración en D_val (excepto RULE_BASELINE para preservar línea base pura)
+-        cal_pref = "none" if m_key == "RULE_BASELINE" else calibration_mode
++        import os as _os
++        cal_pref = ("none" if (m_key == "RULE_BASELINE" and _os.environ.get("CAL_AHP","0")!="1") else calibration_mode)
+         cal = ProbabilityCalibratorWrapper(method_preference=cal_pref, seed=seed).fit(y_val, p_val_r)
+ 
+         trained_models[m_key] = model_obj
+--- a/backend/app/adapters/seed_generator.py	2026-12-06 07:42:27.266675073 +0000
++++ b/backend/app/adapters/seed_generator.py	2026-12-06 07:49:36.037017200 +0000
+@@ -7,6 +7,7 @@
+ - Nunca se presentan como eventos oficiales reales; permiten verificar y operar los 9 módulos desde el primer despliegue.
+ """
+ from __future__ import annotations
++import os
+ 
+ import hashlib
+ import json
+@@ -319,6 +320,8 @@
+                 + 0.55 * (1.35 - basin_compactness_kc)
+                 + rng.normal(0, 0.32)
+             )
++            if os.environ.get('NO_INTERACT','0')=='1':
++                logit_susc -= 0.85 * nonlinear_channel
+             prob_susc_true = 1.0 / (1.0 + math.exp(-logit_susc))
+             historical_flood_target = 1 if prob_susc_true >= 0.50 else 0
+ 
+@@ -327,8 +330,7 @@
+                 0.65 * logit_susc
+                 + 0.82 * norm_rain
+                 + 0.68 * norm_api
+-                + 0.85 * nonlinear_saturation
+-                + 0.78 * nonlinear_urban_surge
++                + (0.0 if os.environ.get('NO_INTERACT','0')=='1' else 1.0) * (0.85 * nonlinear_saturation + 0.78 * nonlinear_urban_surge)
+                 + rng.normal(0, 0.28)
+             )
+             prob_event_true = 1.0 / (1.0 + math.exp(-logit_event))
